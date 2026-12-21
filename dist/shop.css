@@ -229,3 +229,120 @@
 @media(max-width:360px){
  #game[data-mode=shop] #wallet .round{width:31px;height:31px}
 }
+
+/* Neighborhood navigation */
+#game:not([data-mode=shop]) :is(#machines,#travel){display:none}
+#machines,#travel{position:absolute;display:flex;z-index:3;gap:.7em}
+#machines{top:3.4%;left:50%;transform:translateX(-50%);font-size:clamp(12px,1.14vw,19px)}
+#travel{top:47%;right:2.4%;transform:translateY(-50%);flex-direction:column;gap:.94em;font-size:clamp(12px,min(1.13vw,1.93vh),19px)}
+#travel button{position:relative;flex-direction:column;gap:.12em;padding:.47em .3em .37em;width:5em;border-radius:1.3em}
+#travel button.gated{background:linear-gradient(#fff9ea,#ead4ae)}
+.gated:after{content:'4';position:absolute;top:-.48em;right:-.41em;display:grid;place-items:center;font-size:.9em;background:#8b5e3d;color:#fff9dc;border-radius:50%;width:1.62em;height:1.62em;border:2px solid #fff1cc}
+#travel svg{width:2.15em;height:2.15em}
+.bay{border-radius:1.33em;gap:.62em;line-height:1.3;text-align:left;padding:.49em .98em .58em .72em;min-height:4.24em}
+.bay .unit{position:relative;display:flex}
+.bay .unit svg{width:2.45em;height:2.45em}
+.unit i{font-style:normal;position:absolute;right:-.32em;bottom:-.28em;border-radius:50%;background:#fff7d4;border:2px solid #805235;width:1.55em;line-height:1.34em;text-align:center;font-size:.82em}
+.bay.active{background:linear-gradient(#e1fff1,#96e1cc);box-shadow:0 .25em #459683,0 .38em #70452c,0 .5em .9em #68341942,inset 0 .19em white}
+.bay small{font-size:.78em;display:block;font-weight:600}
+.bay.ready .unit:before{content:'';position:absolute;width:.75em;height:.75em;background:#fe6149;border:2px solid #fff8eb;box-shadow:0 0 0 1px #a24729;border-radius:50%;top:-.33em;left:-.19em}
+#status .lv{border:0;background:#ffe1a2;box-shadow:inset 0 0 0 .115em #e7ac62;padding:.41em .57em;font-size:.88em;flex-direction:column;gap:.21em;border-radius:1em;min-width:3.89em}
+.lv i{display:block;width:100%;height:.42em;background:linear-gradient(90deg,#239d85 var(--xp),#d4ab6e var(--xp));border-radius:1em}
+#status{padding:.46em .96em .54em .57em}
+#game[data-mode=shop] #infoBar{font-size:clamp(13px,min(1.24vw,2.35vh),21px)}
+#game[data-mode=shop] #note{max-width:92%;font-size:clamp(12px,1.07vw,18px)}
+#game #modal:is(.town,.computer,.allplots,.bed,.selling,.checkout,.pressList,.ironGame){width:min(94%,34em);padding:1.29em 1.57em 1.65em}
+#game #modal:is(.computer,.pressList){width:min(95%,43em)}
+.townHero,.buyer,.stats,.ironRead,.townLine{display:flex;align-items:center;border-radius:1.1em;background:#ffe9c8;gap:.61em;padding:.69em 1em;justify-content:space-between;margin:.77em 0}
+.townHero{flex-direction:column;gap:.46em;padding:1.33em 1em;background:linear-gradient(150deg,#ffedc7,#ffe1c0)}
+.townHero b{font-size:1.21em}
+.townHero :is(svg,img){height:5.75em;width:auto;filter:drop-shadow(0 .25em .12em #8b51262e)}
+.stats{font-size:.88em;background:#c3f0df;color:#236751;flex-wrap:wrap}
+.stages>div{display:grid;align-items:center;grid-template-columns:3.9em 1fr 4em;border-bottom:1px dashed #cf9873;padding:.83em .24em;gap:.5em;text-align:left;font-size:.89em}
+.stages .done{color:#228573}
+.townLine{background:#ffecd3;padding:.51em 1em}
+.fund{display:flex;gap:.36em;align-items:center}
+.fund svg{width:1.42em}
+#modal footer{display:flex;gap:.77em;justify-content:center;margin-top:1.26em}
+#game #modal.computer{background:#fff5da}
+.computer h2{color:#206d64}
+.programs.shopTabs{margin-top:1em;margin-bottom:1.31em}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:.74em}
+.product{background:#fffdf5;border:.115em solid #debb8d;border-radius:1.15em;display:grid;align-items:center;grid-template-columns:4.1em 1fr auto;padding:.72em .57em .93em;gap:.49em;font-size:.88em;text-align:left}
+.product.locked{background:#f5e6ce}
+.product.locked img,.product.locked .bloom{opacity:.62;filter:saturate(.43)}
+.product img,.product .bloom{width:100%;max-height:4em;object-fit:contain;filter:drop-shadow(0 .26em .15em #8d512830)}
+.product .bloom{width:80%;margin:auto}
+.product small{display:block;font-weight:500;line-height:1.45;color:#8f593b}
+.product button{min-height:2.49em;padding:.31em .49em;font-size:.94em;gap:.18em}
+.products .product button svg{width:1.21em;height:1.21em}
+.beds{display:grid;gap:1em .72em;grid-template-columns:repeat(3,1fr);margin:.82em 0 1.48em}
+.beds button{white-space:normal;gap:.25em;flex-direction:column;padding:.67em .23em;font-size:.94em}
+.beds button img,.beds button svg{width:4.7em;max-height:3.93em;object-fit:contain}
+.beds button small{font-weight:500}
+.beds.pressing{grid-template-columns:repeat(4,1fr)}
+.beds.pressing button:disabled{box-shadow:none;background:#efe5ce}
+.buyer{background:#cef1df;text-align:left;justify-content:center}
+.buyer svg{width:4.22em;height:4.22em}
+.buyer b{display:block;color:#22685e;font-size:1.16em}
+#sellHint{color:#a64824}
+#game #modal.ironGame{width:min(96%,36em);font-size:clamp(13px,min(2.25vh,1.56vw),20px)}
+.ironRead{background:#d8f1e9;color:#20685f;font-size:.91em;margin:.55em 0 .8em}
+#ironBoard{position:relative;width:min(100%,56vh);aspect-ratio:720/580;margin:1.19em auto .54em;overflow:hidden;border-radius:1.45em;box-shadow:0 0 0 2px #916444,inset 0 4px #ffffff70,0 4px #90653b;outline:2px dashed #fff6d7;outline-offset:-.63em;background-color:#86cbbf;background-image:linear-gradient(90deg,#ffffff24 50%,transparent 50%),linear-gradient(#ffffff24 50%,transparent 50%);background-size:2.15em 2.15em}
+#wrinkle{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;filter:drop-shadow(.13em .42em .18em #66493566)}
+#sole{pointer-events:none;position:absolute;left:85%;top:72%;width:16%;transform:translate(-50%,-60%) rotate(-19deg);filter:drop-shadow(0 .32em .13em #56362d65)}
+#sole svg{width:100%;display:block}
+#sole.steam:before{content:'';position:absolute;top:-.34em;left:15%;width:22%;aspect-ratio:1;border-radius:50%;background:#fffc;box-shadow:1.33em -.59em .31em white,.57em -1.03em .14em #fffc;animation:mist .65s ease-out infinite}
+@keyframes mist{to{opacity:0;transform:translateY(-1.36em)}}
+#creaseBar{width:90%;height:.93em;margin:.31em 0;accent-color:#218b7a}
+#heatTip{display:block;margin-bottom:.61em}
+@media(min-aspect-ratio:91/100) and (max-width:1000px){
+ #game[data-mode=shop] #status{font-size:clamp(10px,1.38vw,14px)}
+ #machines{font-size:1.34vw}
+ #game[data-mode=shop] #infoBar{font-size:clamp(10px,1.48vw,14px)}
+ #travel{font-size:min(1.44vw,2vh)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #travel{right:1.75%;gap:.84em;top:48%}
+ #travel button{width:8em;flex-direction:row;font-size:1.18em;gap:.35em}
+ #travel button svg{width:1.71em;height:1.71em}
+ #game #actions{flex-direction:column;bottom:4%}
+ #game #actions .shortcut{font-size:min(1.64vw,2.73vh);min-height:3.34em}
+}
+@media(max-aspect-ratio:91/100){
+ #game[data-mode=shop] #status{font-size:clamp(10px,2.84vw,14px);max-width:45%;width:auto}
+ #status .lv{min-width:3.25em;font-size:.99em}
+ #machines{top:max(10%,4.2rem);left:4%;transform:none;font-size:clamp(11px,2.86vw,16px)}
+ #travel{top:23%;width:100%;justify-content:center;transform:none;left:0;flex-direction:row;font-size:clamp(11px,2.84vw,16px)}
+ #travel button{flex-direction:row;gap:.39em;width:auto;padding:.41em .79em}
+ #travel button svg{width:1.53em;height:1.53em}
+ #game[data-mode=shop] #note{top:31%}
+ #game[data-mode=shop] #infoBar{font-size:clamp(12px,3.29vw,18px)}
+ #game #modal.ironGame{font-size:clamp(12px,3.37vw,19px)}
+}
+@media(max-width:680px){
+ .products{grid-template-columns:1fr}
+ #game #modal:is(.town,.computer,.allplots,.bed,.selling,.checkout,.pressList,.ironGame){padding:1.06em .82em 1.32em;font-size:clamp(12px,3.43vw,16px)}
+ .beds.pressing{grid-template-columns:repeat(3,1fr)}
+ .beds button{font-size:.85em}
+ .product{font-size:1em}
+ #status .seasonTitle{display:none}
+}
+
+@media(min-aspect-ratio:60/100) and (max-aspect-ratio:91/100){
+ #machines,#travel{top:max(10.5%,3.85rem);font-size:clamp(10px,1.95vw,15px);gap:.49em}
+ #machines{left:3%}
+ #travel{left:auto;right:3%;width:auto}
+ #travel button{flex-direction:column;gap:.08em;width:4.9em}
+ #game[data-mode=shop] #note{top:21%}
+}
+@media(max-width:420px) and (min-aspect-ratio:60/100){
+ #machines .bay{padding-inline:.44em}
+ #machines .unit svg{width:1.76em;height:1.76em}
+ #travel button{width:4.1em;padding-inline:.24em}
+}
+@media(max-width:360px){
+ #game[data-mode=shop] #wallet{gap:.72vw}
+ #game[data-mode=shop] #wallet .round{width:28px;height:28px}
+ #game[data-mode=shop] #wallet .cash{padding-inline:.38em}
+}

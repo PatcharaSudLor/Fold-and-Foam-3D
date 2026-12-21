@@ -29,7 +29,7 @@ function setMode(name){
  else entry=performance.now()
 }
 function scene(){if(mode==='shop')paws.check();
- $('village').dataset.season=Journal.season();Studio.build({level:state.room,power:state.machine,wrapped:state.wrap,opened:state.opened,phase:state.work.phase,choice:state.orders%people.length,menu:mode==='menu'});
+ $('village').dataset.season=Journal.season();Studio.build({level:state.room,power:state.machine,wrapped:state.wrap,opened:state.opened,phase:state.work.phase,choice:District.zone()==='shop'?(Town.d.sales+3)%people.length:Town.guest(Town.counter()||state.work),menu:mode==='menu'});
  camDirty=true
 }
 function menu(){
@@ -42,15 +42,15 @@ function menu(){
 function upgrades(){
  let n=state.room,m=state.machine;
  return [
-  ['paint',['ซ่อมร้านและขัดพื้น','ทาสีร้านและเปลี่ยนหน้าต่าง','แต่งสวนและติดไฟประดับ','ร้านโฉมใหม่เสร็จแล้ว'][n],
-   ['ซ่อมพื้นไม้ เพิ่มชั้นวาง รับงานเชิ้ตและกางเกงขายาว','ผนังสีมิ้นต์ ราวตากผ้า และงานครบ 12 แบบ','เพิ่มดอกไม้และไฟในร้าน รับเพิ่ม 15 เหรียญทุกงาน','รับเพิ่ม 15 เหรียญทุกงาน'][n],[70,190,340,0][n]],
-  ['wash',['เปลี่ยนเครื่องซักอบ','เพิ่มเครื่องอบอีกเครื่อง','ชุดซักอบพร้อมใช้'][m],['ลดเวลาซักจาก 8 เหลือ 5 วินาที','ลดเวลาซักจาก 5 เหลือ 3 วินาที','ใช้เวลาเพียง 3 วินาทีต่อชิ้น'][m],[110,210,0][m]],
+  ['paint',['ซ่อมร้านและขัดพื้น','ทาสีร้านและเปลี่ยนหน้าต่าง','แต่งร้านและติดไฟประดับ','ร้านโฉมใหม่เสร็จแล้ว'][n],
+   ['ซ่อมพื้นไม้ เพิ่มชั้นวาง รับงานเชิ้ตและกางเกงขายาว','ผนังสีมิ้นต์ ราวตากผ้า และงานครบ 12 แบบ','เปิดทางไปร้านเสื้อผ้า เพิ่มไฟประดับและรับเพิ่ม 15 เหรียญทุกงาน','รับเพิ่ม 15 เหรียญทุกงาน · เปิดพื้นที่ร้านเสื้อผ้าแล้ว'][n],[70,190,340,0][n]],
+  ['wash',['เปลี่ยนเครื่องซักอบ','ติดตั้งเครื่องซักอบที่ 2','เครื่องซักอบคู่'][m],['ลดเวลาจาก 55 เหลือ 40 วินาที','รับและซักพร้อมกันได้ 2 งาน · รอบละ 40 วิ','ซักได้ 2 งานพร้อมกัน · เครื่องละ 40 วิ'][m],[110,210,0][m]],
   ['pack','บริการห่อของขวัญ','เพิ่มเครื่องคิดเงินและค่าห่อ 10 เหรียญต่อชิ้น',state.wrap?0:155]
  ]
 }
 const canBuy=()=>upgrades().some(u=>u[3]&&u[3]<=state.cash);
 function renovate(){
- show('ปรับปรุงร้าน',`<p class="summary">${icon('coin')} ${state.cash} เหรียญ · ${icon('star')} ${state.stars} ดาว · ${state.orders} งาน</p>`+upgrades().map(([i,t,d,c],j)=>`<div class="row">${icon(i)}<div><strong>${t}</strong><small>${d}</small></div>${btn('buy-'+j,c||'ครบแล้ว',c?'coin':'check','green',!c||c>state.cash)}</div>`).join('')+`<p>รับงานได้ ${Journal.available().length} จาก ${garments.length} แบบ · งานพิเศษปลดล็อกตามวัน</p>`+btn('styles',state.room>=2?'สีสันของร้าน':'เปลี่ยนสีเมื่อร้านถึงระดับ 3','paint','green',state.room<2),'store')
+ show('ปรับปรุงร้าน · ระดับ '+(state.room+1)+'/4',`<p class="summary">${icon('coin')} ${state.cash} เหรียญ · ${icon('star')} ${state.stars} ดาว · ${state.orders} งาน</p>`+upgrades().map(([i,t,d,c],j)=>`<div class="row">${icon(i)}<div><strong>${t}</strong><small>${d}</small></div>${btn('buy-'+j,c||'ครบแล้ว',c?'coin':'check','green',!c||c>state.cash)}</div>`).join('')+`<p>รับงานได้ ${Journal.available().length} จาก ${garments.length} แบบ · งานพิเศษปลดล็อกตามวัน</p>`+btn('styles',state.room>=2?'สีสันของร้าน':'เปลี่ยนสีเมื่อร้านถึงระดับ 3','paint','green',state.room<2),'store')
 }
 function camera(){
  const aspect=innerWidth/innerHeight,small=aspect<.91,wide=aspect>2.16;
@@ -63,21 +63,26 @@ function camera(){
 }
 const taskPoints=[[-1.89,2.69,2.65],[-3.36,3.37,-2.21],[2.54,2.495,.538],[-1.86,2.69,2.65]];
 function task(){
- const j=state.work,g=garments[j.idx],personName='คุณ'+people[state.orders%people.length];
+ if(District.zone()!=='wash')return District.task();
+ const machine=[state.bay?-1.174:-3.35,3.32,-2.2];
+ const j=state.work,g=garments[j.idx],personName='คุณ'+people[Town.guest(j)];
  if(!state.opened)return ['open','เปิดร้าน','shop','ร้านเก่าของคุณ','เปิดร้านเพื่อต้อนรับลูกค้าคนแรก',[-1.82,2.38,.79]];
  if(j.phase===0)return ['accept','รับผ้า','basket',personName+' · '+g.name,'ค่าซัก '+(g.pay+bonus())+' เหรียญ + ทิปตามจำนวนดาว',taskPoints[0]];
- if(j.phase===1)return j.washEnd?['wait','กำลังซัก','wash','กำลังซักและอบผ้า',g.name,taskPoints[1]]:['wash',j.loaded?'ซักต่อ':'ใส่ผ้า','wash','นำผ้าเข้าเครื่องซักอบ',g.name+' · '+[8,5,3][state.machine]+' วินาที',taskPoints[1]];
- if(j.phase===2&&!j.collected&&!j.marks.length&&!j.done.length&&!j.atTable)return ['collect','รับผ้าแห้ง','basket','ซักและอบเสร็จแล้ว',g.name+(j.extra?' · โบนัส 10 เหรียญ':''),taskPoints[1]];
+ if(j.phase===1)return j.washEnd?['wait','กำลังซัก','wash','กำลังซักและอบผ้า',g.name,machine]:['wash',j.loaded?'ซักต่อ':'ใส่ผ้า','wash','นำผ้าเข้าเครื่อง '+(state.bay+1),g.name+' · '+Town.seconds()+' วินาที',machine];
+ if(j.phase===2&&!j.collected&&!j.marks.length&&!j.done.length&&!j.atTable)return ['collect','รับผ้าแห้ง','basket','ซักและอบเสร็จแล้ว',g.name+(j.extra?' · โบนัส 10 เหรียญ':''),machine];
  if(j.phase===2)return ['fold','พับผ้า','shirt',j.marks.length?'พับผ้าต่อที่โต๊ะ':'ผ้าแห้งแล้ว มาพับกันเลย',g.name+' · '+(j.marks.length+1)+' / '+recipe(g.id).length+' ขั้น',taskPoints[2]];
  return ['deliver','ส่งคืน','pack','คืนผ้าให้'+personName,'รับ '+revenue()+' เหรียญ · '+grade(score())+' ดาว',taskPoints[3]]
 }
 function roomUI(){
  wallet();
- const t=task(),waiting=t[0]==='wait',pct=waiting?Math.round((Date.now()-state.work.started)/(state.work.washEnd-state.work.started)*100):0;
+ const t=task(),waiting=t[0]==='wait';
  $('status').innerHTML=icon('logo')+'<div>'+Journal.label()+'</div>';
  $('actions').innerHTML=btn('renovate','ปรับปรุงร้าน','paint','shortcut'+(canBuy()?' available':''))+btn('log-today','สมุดเหมียว','journal','shortcut')+btn('practice','ฝึกพับ','book','shortcut');
  $('spot').innerHTML=btn(t[0],t[1],t[2],'spotButton',waiting);
- $('infoBar').innerHTML=(state.opened?'<img src="'+preview(garments[state.work.idx])+'" alt="">':icon('logo'))+'<div><strong>'+t[3]+'</strong><small>'+t[4]+'</small></div>'+(waiting?'<progress max="100" value="'+pct+'"></progress>':btn(t[0],t[1],t[2],'green'));
+ const waitingAction=Town.hasSecond()?btn('bay-'+(1-state.bay),state.other.phase===0?'รับงานเพิ่ม':'ไปอีกเครื่อง','wash','green'):btn('go-iron','รับรีด','iron','green');
+ const image=District.zone()!=='wash'?icon(t[2]):state.opened?'<img src="'+preview(garments[state.work.idx])+'" alt="">':icon('logo');
+ $('infoBar').innerHTML=image+'<div><strong>'+t[3]+'</strong><small>'+t[4]+(waiting?' · <span data-end="'+state.work.washEnd+'">'+Town.time(state.work.washEnd)+'</span>':'')+'</small></div>'+(waiting?waitingAction:btn(t[0],t[1],t[2],'green'));
+ District.cards();
  $('viewControls').innerHTML=round('view','orbit','คืนมุมกล้อง')+'<span>WASD เดิน · E ทำงาน<br>แตะเพื่อเดิน · ลากเพื่อหมุน</span>';
  camDirty=true
 }
@@ -86,15 +91,11 @@ function enterShop(){
  if(!practice && state.work.phase===2&&!current()){state.work.phase=3;save();scene();roomUI()}
 }
 function washTick(){
+ Town.tick();District.tick();
  const j=state.work;
- if(j.phase!==1||!j.washEnd)return;
- let f=clamp((Date.now()-j.started)/(j.washEnd-j.started));
- if(f>=1){
-  j.phase=2;j.washEnd=0;save();
-  if(mode==='shop'){beep([523,659,784]);scene();roomUI()}
- }else if(mode==='shop'){
-  let progress=$('infoBar').querySelector('progress');
-  if(progress){progress.value=f*100;$('spot').querySelector('span').textContent=(f>.7?'อบ ':'ซัก ')+Math.floor(100*f)+'%'}
+ if(mode==='shop'&&District.zone()==='wash'&&Town.waiting(j)){
+  const el=$('spot').querySelector('span');
+  if(el)el.textContent=((Date.now()-j.started)/(j.washEnd-j.started)>.7?'อบ ':'ซัก ')+Town.time(j.washEnd)
  }
 }
 function exitPractice(){
@@ -102,6 +103,8 @@ function exitPractice(){
  if(practiceFrom==='menu')menu();else if(practiceFrom==='table'&&state.work.phase===2)drawBoard();else enterShop()
 }
 function shopAction(act,val,arrived=false){
+ if(District.handle(act,val))return true;
+ if(District.custom(act)){paws.go(act);return true}
  if(!arrived&&['open','accept','wash','collect','fold','deliver'].includes(act)){paws.go(act);return true}
  if(arrived&&(dialog||mode!=='shop'||act!==task()[0]))return true;
  switch(act){
@@ -125,7 +128,7 @@ function shopAction(act,val,arrived=false){
    if(!price||price>state.cash)return true;
    state.cash-=price;
    if(val==='0'){state.room++;state.tier=Math.min(state.room,2)}
-   if(val==='1')state.machine++;
+   if(val==='1'){state.machine++;Town.addBay()}
    if(val==='2')state.wrap=true;
    closeDialog();beep([523,659,784,1046],.1);party();
    entry=performance.now();note(val==='0'?roomNames[state.room]:'อัปเกรดเรียบร้อยแล้ว',2100);
@@ -152,12 +155,12 @@ function frameLoop(now){
  if(mode==='table'||document.hidden)return;
  const entering=arrival&&mode==='shop'?clamp(1-(now-arrival)/1050):0;
  const walking=paws.tick(now);if(mode==='table')return;
- const changing=walking||!!orbit||entering||now-entry<850;
- const wait=state.work.washEnd>0;
+ const opening=District.door(now),changing=opening||walking||!!orbit||entering||now-entry<850;
+ const wait=District.zone()==='wash'&&(Town.waiting(state.work)||Town.waiting(state.other));
  if(!camDirty&&dialog)return;
  if(!camDirty&&now-lastTick<(Studio.info.webgl?(changing?15:wait?44:82):(changing?52:1000)))return;
  const cam=camera();lastTick=now;camDirty=false;
- projector=Studio.render(cam,now/1000,entering,wait?1:0,0);
+ projector=Studio.render(cam,now/1000,entering,wait?1:0,opening);
  if(mode==='shop'){
   paws.marker(projector);const t=task(),[x,y]=projector(t[5]);let el=$('spot');
   el.style.left=clamp(x,76,innerWidth-76)+'px';el.style.top=clamp(y,innerHeight<550?110:137,innerHeight*.758)+'px'
@@ -176,6 +179,7 @@ world.addEventListener('pointerup',e=>{
  if(!orbit||orbit.id!==e.pointerId)return;
  let click=Math.hypot(e.clientX-orbit.x,e.clientY-orbit.y)<8;orbit=null;
  if(click&&mode==='shop'&&projector){
+  if(District.click(e.clientX,e.clientY,projector,innerHeight/camera().h))return;
   const t=task(),p=t[5].slice();p[1]-=1.29;
   const [x,y]=projector(p),r=innerHeight/camera().h;
   if(Math.hypot(e.clientX-x,e.clientY-y)<r*1.64+8&&t[0]!=='wait')shopAction(t[0]);

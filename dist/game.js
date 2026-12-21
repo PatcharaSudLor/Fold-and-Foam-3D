@@ -68,8 +68,8 @@ function hud(){
  $('progress').innerHTML=practice?icon('book')+'<strong>โหมดฝึกพับ</strong>'+btn('return','ออกจากโหมดฝึก','','small') :
  ['รับผ้า','ซักผ้า','พับผ้า','ส่งคืน'].map((w,i)=>`<span class="stage ${stage===i?'active':stage>i?'past':''}">${icon(['basket','wash','shirt','pack'][i])}<b>${w}</b>${stage>i?icon('check'):''}</span>`).join('<i></i>');
  wallet();
- $('ticket').innerHTML=`<div class="tape"></div><div class="order">${practice?'ฝึกพับอิสระ':'ออเดอร์ #'+badge(state.orders+1)}</div>
- <div class="client">${practice?icon('logo'):person(state.orders%people.length)}<strong>${practice?'ห้องฝึก':'คุณ'+people[state.orders%people.length]}</strong></div>
+ $('ticket').innerHTML=`<div class="tape"></div><div class="order">${practice?'ฝึกพับอิสระ':'ออเดอร์ #'+badge(cur.serial||state.orders+1)}</div>
+ <div class="client">${practice?icon('logo'):person(Town.guest(state.work))}<strong>${practice?'ห้องฝึก':'คุณ'+people[Town.guest(state.work)]}</strong></div>
  <div class="article">${g.name}</div><div class="ticketStars">${stars(grade(score()))}</div>
  <div class="price">${practice?'สถิติ '+(state.best[g.id]||0)+' / 100':icon('coin')+' '+(g.pay+bonus()+(cur.extra||0))}</div>`;
  $('tools').innerHTML=folding&&s?`<button id="toggle" role="switch" aria-checked="${shown}" data-do="guide">${icon('bulb')}<span>ไกด์พับผ้า</span><i></i></button>
@@ -92,7 +92,7 @@ function show(title,body,type){paws.cancel();
  $('note').classList.remove('show');dialog=type;$('modal').className=type;$('modal').innerHTML=round('close','close','ปิด')+`<h2 id="heading">${title}</h2>`+body;
  $('shade').hidden=false;$('modal').querySelector('button').focus({preventScroll:true})
 }
-function closeDialog(){Laundry.reset();if(dialog==='result'&&at()===lessons().length){if(practice){practice=fresh(practice.idx)}else state.work.phase=3;save();drawBoard()}dialog='';$('shade').hidden=true}
+function closeDialog(){if(dialog==='ironGame')save();Laundry.reset();if(dialog==='result'&&at()===lessons().length){if(practice){practice=fresh(practice.idx)}else state.work.phase=3;save();drawBoard()}dialog='';$('shade').hidden=true}
 function catalog(){
  if(!practice)practiceFrom=mode;
  show('เลือกผ้าที่อยากฝึก','<p>ฝึกได้ทุกแบบโดยไม่เสียเหรียญ งานลูกค้าจะเก็บไว้ให้</p><div class="catalog">'+garments.map((g,i)=>`<button data-do="try-${i}"><img src="${preview(g)}" alt=""><b>${g.name}</b><small>${recipe(g.id).length} ขั้น</small> ${stars(grade(state.best[g.id]))}</button>`).join('')+'</div>'+ (practice?btn('return','ออกจากโหมดฝึก','basket','green'):''),'library')

@@ -139,15 +139,15 @@ const Studio=(()=>{
    if(m==2.){p.x+=enter*2.8;p.z+=enter*1.4;p.y+=.025*sin(secs*2.)+.06*abs(sin(enter*16.));}
    if(m==3.){p.y+=.025*sin(secs*2.8);}
    if(m==4.){p.y+=wash*.027*sin(secs*25.);p.x+=wash*.022*cos(secs*20.);}
-   if(m==8.){
-     vec2 dir=pt.xy-vec2(-3.35,1.094);
+   if(m==8.||m==9.){
+     vec2 dir=pt.xy-vec2(m==8.?-3.35:-1.174,1.094);
      float angle=3.7*secs*wash;
      p.xy=pt.xy-dir+mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*dir;
      p.y+=wash*.027*sin(secs*25.);p.x+=wash*.022*cos(secs*20.);
     }
     if(m==5.){p.x+=.075*sin(secs*2.4)*max(0.,p.y-.26);}
    if(m==6.){p.y+=.08*sin(secs*1.7+pt.x);p.x+=sin(secs*.8)*.08;}
-   if(m==7.){p.y+=unpack*.28;}
+   if(m==7.)p.z-=1.53*unpack;
    vec3 sunpos=light*p;
    vec3 sh=vec3(sunpos.xy/10.,-sunpos.z/24.);
    vec3 delta=camera*(p-target);
@@ -236,7 +236,7 @@ const Studio=(()=>{
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;dirty=true}
   pose();let b=basis(cam.a,cam.e);
   const project=p=>[(cam.x+dot(add(p,mul(cam.t,-1)),b[0])/cam.h*height/width)*innerWidth,(cam.y-dot(add(p,mul(cam.t,-1)),b[1])/cam.h)*innerHeight];
-  if(!gl){cpuDraw(cam,b,tm);return project}
+  if(!gl){cpuDraw(cam,b,tm,unpack);return project}
   if(gl.isContextLost())return project;
   const frame=(p,pass)=>{
    gl.useProgram(p);const loc=k=>gl.getUniformLocation(p,k);
@@ -463,13 +463,29 @@ const Studio=(()=>{
    moving(headOnly?0:3,()=>{
     let base=headOnly?0:.94;
     for(let j of [-1,1]){
-     group(.354*j*s,(base+.301)*s,-.043*s,0,0,-j*.34,()=>{
-      cyl(0,0,0,.23*s,.411*s,ginger,9,.054*s);B(0,.204,0,.055,.055,.055,ginger,8);
-      B(0,.009,.128,.123,.166,.061,'#ffad87')
+     // Rounded triangular shell. The inset follows the same sloping front plane.
+     around(j*.37*s,(base+.22)*s,.048*s,j*.31,()=>{
+      const point=(x,y,z)=>[j*x*s,y*s,z*s];
+      const rim=[[-.226,.012],[-.206,.077],[-.142,.178],[.038,.412],[.069,.443],[.102,.452],[.131,.437],[.15,.404],[.186,.136],[.184,.037],[.156,-.023],[.068,-.049],[-.127,-.041]];
+      const shell=(u,d)=>rim.map(([x,y])=>{
+       const a=.086+(x-.086)*u,b=.244+(y-.244)*u;
+       return point(a,b,.165-.387*b+d)
+      });
+      const edge=shell(1,-.043),lip=shell(.88,0),pinkEdge=shell(.58,0),inside=shell(.5,-.013);
+      const back=shell(.83,-.142),rear=point(0,.125,-.174);
+      const panel=(a,b,c,col)=>j>0?face(a,c,b,col):face(a,b,c,col);
+      for(let i=0;i<rim.length;i++){
+       const k=(i+1)%rim.length;
+       for(let [outer,inner,col] of [[back,edge,ginger],[edge,lip,'#ffae56'],[lip,pinkEdge,'#ffbd72'],[pinkEdge,inside,'#dc745a']]){
+        panel(outer[i],outer[k],inner[k],col);panel(outer[i],inner[k],inner[i],col)
+       }
+       panel(inside[i],inside[k],point(.086,.244,.058),'#ff9c96');
+       panel(back[k],back[i],rear,ginger)
+      }
      })
     }
     B(0,base,0,.568,.447,.459,fur,20);
-    B(-.107,base+.319,-.087,.377,.151,.31,ginger,15);
+    B(-.077,base+.323,-.091,.338,.143,.303,ginger,15);
     for(let i of [-1,1]){
      B(i*.217,base+.008,.421,.042,.063,.037,black);
      B(i*.21,base+.031,.452,.014,.017,.01,snow,7);
@@ -610,10 +626,11 @@ const Studio=(()=>{
   disc(x+.018*s,y+.298*s,z+.155*s,.059*s,.016,blue,12)
  }
  function washer(x,z,small=false){
+  const order=Town.bay(small?1:0),running=Town.waiting(order);
   const old=!power,c=old?'#bdad8a':power>1?(palette?palette[6]:'#64bcb5'):'#fbe8c3',metal=old?'#83634e':'#32736e';
   shadow(x,.004,z,1.55,1.22,.52);
   around(x,0,z,0,()=>{
-   moving(4,()=>{
+   moving(running?4:0,()=>{
     box(0,1.214,0,2.075,2.397,1.784,c,.13);
     box(0,1.842,.882,1.978,.037,.052,metal);
     box(-.51,2.105,.899,.743,.287,.054,metal,.022);
@@ -624,10 +641,10 @@ const Studio=(()=>{
     disc(0,.967,.954,.835,.147,metal,36);disc(0,.967,1.044,.732,.124,old?'#d2b997':'#fff4d7',36);
     disc(0,.967,1.117,.632,.074,'#274f54',36);
     disc(0,.967,1.156,.552,.059,'#42808a',36);
-    if(phase===1&&(state.work.washEnd||state.work.loaded)&&!small){
+    if(order&&(order.phase===1&&order.loaded||running||order.phase===2&&!order.collected&&!order.atTable)){
      disc(0,.967,1.196,.51,.027,'#60c8cf');
-     moving(8,()=>{
-      ball(-.233,.911,1.237,.244,.259,.064,pink,11);ball(.153,1.109,1.231,.268,.231,.062,honey,10);
+     moving(running?(small?9:8):0,()=>{
+      ball(-.233,.911,1.237,.244,.259,.064,garments[order.idx].color,11);ball(.153,1.109,1.231,.268,.231,.062,honey,10);
       for(let i=0;i<10;i++)ball(sin(i*1.947)*.374,.911+cos(i*1.947)*.297,1.298,.098,.099,.041,choose([cream,blue,'#a4e4f5']),8)
      })
     }
@@ -646,7 +663,7 @@ const Studio=(()=>{
    if(!old)towels(-.482,2.411,0,pink,2)
   })
  }
- function customer(x,z){
+ function customer(x,z,basket=phase===0){
   const hair=['#6c3926','#472c21','#ab5028','#4b3845'][choice%4],skin=['#ffd09b','#d89364','#f9bb88','#f6c69c'][choice%4],c=[pink,'#63a1b6','#82b285',gold][choice%4];
   shadow(x,.016,z,.88,.684,.41);
   moving(2,()=>around(x,0,z,.226,()=>{
@@ -672,7 +689,7 @@ const Studio=(()=>{
    for(let i=0;i<4;i++)group(-.275+i*.183,1.884+.068*cos(i*1.66),.317,.06,0,.315,()=>ball(0,0,0,.192,.193,.167,hair));
    if(choice%2===0){ball(-.291,2.014,-.149,.26,.269,.257,hair);ball(-.32,1.943,.163,.104,.08,.108,gold)}
    pipe([[-.06,1.388,.547],[0,1.357,.551],[.06,1.388,.547]],.012,dark);
-   if(!phase)basket3(0,.631,.501,.798,true)
+   if(basket)basket3(0,.631,.501,.798,true)
   }))
  }
  function parcel(x,y,z){
@@ -758,10 +775,14 @@ const Studio=(()=>{
    }
    windowFrame(1.771,2.781,-3.641,2.967,2.063,worn,true);
    around(-5.028,0,.27,Math.PI/2,()=>{
-    box(-1.507,1.619,0,1.897,3.256,.192,wood,.042);box(-1.507,1.549,.127,1.61,3.067,.134,palette?palette[4]:level>=2?blue:'#658f81',.049);
+    box(-1.507,1.619,0,1.897,3.256,.192,wood,.042);
+    box(-1.507,1.55,.105,1.61,3.07,.023,'#38524d');
+    moving(7,()=>{
+    box(-1.507,1.549,.127,1.61,3.067,.134,palette?palette[4]:level>=2?blue:'#658f81',.049);
     windowFrame(-1.507,2.234,.191,1.164,1.112,false,true);
     ball(-.872,1.295,.283,.097,.097,.101,gold);
     plaque(-1.507,.837,.29,1.12,.383,opened?1:2,opened?deep:'#bd6a48');
+    });
     disc(.276,3.497,.152,.555,.149,wood);disc(.276,3.497,.255,.462,.085,snow);
     pipe([[-.011,3.652,.32],[.276,3.497,.32],[.397,3.849,.32]],.032,black);
     if(old){chipped(1.391,2.931,.012);chipped(2.306,1.34,.016);crack(.885,2.795,.027,1.159);plankPatch(2.027,2.791,.1,1.927,.301,.351)}
@@ -776,20 +797,14 @@ const Studio=(()=>{
     for(let i=0;i<3;i++)soap(-2.235+i*.433,3.267,-3.12,[pink,blue,honey][i],1.14);
     pot(-.783,3.267,-3.114,.946,true)
    }
-   if(level>=2){
-    box(1.822,1.228,-2.994,3.358,.15,1.003,tan,.035);
-    for(let x of [.316,3.307])box(x,.598,-2.943,.152,1.264,.763,lumber());
-    basket3(1.95,.009,-2.953,1.56);pot(3.016,1.306,-2.92,.866,true);
-    towels(1.116,1.306,-2.967,blue,2);
-    around(4.331,0,-1.765,1.57,()=>laundry(0,0,0,3.11))
-   }
+   Rooms.machineDesk();
    if(level>=3){
     for(let i=0;i<21;i++){
      let x=-4.8+i*.474,y=4.482-.32*abs(sin(i*.32));
      if(i)rod([x-.474,4.482-.32*abs(sin((i-1)*.32)),-3.241],[x,y,-3.241],.015,wood);
      ball(x,y-.083,-3.241,.093,.124,.093,choose(['#ffc579',cream,pink]),8)
     }
-    bush(4.29,0,2.83,.83,1);pot(4.261,0,2.807,1.48,true)
+    pot(4.52,0,1.42,1.15,true)
    }
    washer(-3.35,-2.396);
    if(power>1)washer(-1.174,-2.397,true);
@@ -798,7 +813,7 @@ const Studio=(()=>{
     if(old){box(-1.113,.335,-2.961,1.174,.67,.923,'#a46d43',.044);plankPatch(-1.161,.413,-2.455,1.019,.119,-.29)}
    }
    counter();workbench();
-   if(opened&&(phase===0||phase===3))customer(-1.867,2.749)
+   if(Town.counter())customer(-1.867,2.749,Town.counter().phase===0)
   })
  }
 
@@ -808,8 +823,8 @@ const Studio=(()=>{
  function player(){
   const start=cursor,howMany=shades.length;
   
-  const j=state.work,carry=j.phase===1&&!j.washEnd&&!j.loaded||j.phase===2&&j.collected;
-  const packed=j.phase===3;
+  const j=state.work,carry=District.zone()==='wash'&&(j.phase===1&&!j.washEnd&&!j.loaded||j.phase===2&&j.collected&&!j.atTable);
+  const packed=District.zone()==='wash'&&j.phase===3;
   kitten(0,0,0,1,0,false,carry||packed);
   if(carry||packed){
    // Chest-height load and forepaws share body movement, independent of foot swing.
@@ -877,11 +892,13 @@ const Studio=(()=>{
    gl.bufferSubData(gl.ARRAY_BUFFER,actor.sx*4,data.subarray(actor.sx,actor.sx+72))
   }
  }
+let Rooms;
 function build(opts){
+  Rooms??=makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd});
   palette=Journal.theme();level=opts.level;power=opts.power;wrapped=opts.wrapped;opened=opts.opened;
   phase=opts.phase;choice=opts.choice;isMenu=opts.menu;
   cursor=0;shades=[];seed=1768;tr=[...X,...Y,...Z,...O];
-  garden();seed=106;if(isMenu)outside();else inside();
+  garden();seed=106;if(isMenu)outside();else if(District.zone()==='wash')inside();else Rooms.draw();
   actor=null;staticCount=cursor/12;if(!isMenu)player();vertexCount=cursor/12;
   for(const f of shades)f();shades=[];tr=[...X,...Y,...Z,...O];
   if(actor){actor.sx=cursor;shadow(0,0,0,.74,.62,.57);shades.pop()();tr=[...X,...Y,...Z,...O]}
@@ -892,12 +909,12 @@ function build(opts){
  function software(c){
   painter=c.getContext('2d');samples=atlas().getContext('2d').getImageData(0,0,1024,2048).data
  }
- function cpuDraw(cam,axes,t){
+ function cpuDraw(cam,axes,t,opening){
   const w=canvas.width,h=canvas.height,px=painter.createImageData(w,h),rgba=px.data;
   if(!zbuf||zbuf.length!==w*h)zbuf=new Float32Array(w*h);
   zbuf.fill(-1e3);
   const k=h/cam.h,ax=axes[0],ay=axes[1],az=axes[2];
-  const sum=(i,d)=>data[i]*d[0]+data[i+1]*d[1]+data[i+2]*d[2];
+  const sum=(i,d)=>data[i]*d[0]+data[i+1]*d[1]+(data[i+2]-(opening&&data[i+11]===7?1.53*opening:0))*d[2];
   const dx=w*cam.x-k*dot(cam.t,ax),dy=h*cam.y+k*dot(cam.t,ay);
   for(let i=0;i<cursor;i+=36){
    const x0=dx+k*sum(i,ax),x1=dx+k*sum(i+12,ax),x2=dx+k*sum(i+24,ax);

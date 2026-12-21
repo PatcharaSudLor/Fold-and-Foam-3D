@@ -13,9 +13,9 @@ const Laundry=(()=>{
   const j=state.work,g=garments[j.idx],c=cycle(g),step=j.program?3:j.loaded?2:1;
   if(j.phase!==1||j.washEnd)return;
   const tips=['ลากผ้าเข้าไปในถัง หรือแตะที่ผ้า','เลือกโปรแกรมตามป้ายผ้า','กดเริ่มซักเมื่อเข็มอยู่ในแถบสีเขียว'];
-  show('เครื่องซักอบ',`<div class="washSteps">${['ใส่ผ้า','เลือกโปรแกรม','เริ่มซัก'].map((s,i)=>'<span class="'+(i+1<=step?'lit':'')+'">'+(i+1<step?'✓':i+1)+' '+s+'</span>').join('')}</div>
+  show('เครื่องซักอบ '+(state.bay+1),`<div class="washSteps">${['ใส่ผ้า','เลือกโปรแกรม','เริ่มซัก'].map((s,i)=>'<span class="'+(i+1<=step?'lit':'')+'">'+(i+1<step?'✓':i+1)+' '+s+'</span>').join('')}</div>
    <div class="washing ${j.loaded?'loaded':''}">
-    <div class="cabinet"><div class="lights"><b></b><b></b><b></b><i>0:0${[8,5,3][state.machine]}</i></div>
+    <div class="cabinet"><div class="lights"><b></b><b></b><b></b><i>0:${Town.seconds()}</i></div>
     <div class="port" id="door"><div class="spin">${j.loaded?'<img src="'+preview(g)+'">':icon('basket')}</div></div>
     <div class="lid"></div></div>
     <div class="tray">
@@ -64,7 +64,7 @@ const Laundry=(()=>{
  function start(){
   if(!ready()||!state.work.program)return;
   const j=state.work,hit=Math.abs(needle(performance.now())-.5)<=.154;
-  j.extra=hit?10:0;j.started=Date.now();j.washEnd=j.started+[8000,5000,3000][state.machine];
+  j.extra=hit?10:0;j.started=Date.now();j.washEnd=j.started+Town.seconds()*1000;
   save();beep(hit?[523,784,1046]:[523,659],.105);
   $('careHint').textContent=hit?'พอดีเลย! โบนัสส่งคืน +10 เหรียญ':'กำลังซักและอบผ้า';
   $('modal').classList.add('spinning');

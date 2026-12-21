@@ -6,9 +6,10 @@ const paws=(()=>{
  const cat={x:state.location?.[0]??2.55,z:state.location?.[1]??2.65,a:.52,stride:0,speed:0},keys=new Set();
  let route=[], target='',last=0,rest=0;
  function free(x,z){
+  if(District.zone()!=='wash')return District.free(x,z);
   if(x< -4.45||x>4.52||z< -1.105||z>3.37)return false;
   if(state.room>=2&&x>3.52&&z<0)return false;
-  if(state.opened&&[0,3].includes(state.work.phase)&&Math.hypot(x+2.06,z-2.77)<1.04)return false;
+  if(Town.counter()&&Math.hypot(x+2.06,z-2.77)<1.04)return false;
   return !blocks.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
  }
  function cancel(){rest=performance.now();keys.clear();target='';route=[];cat.speed=0;last=0;document.body.classList.remove('onway')}
@@ -16,7 +17,7 @@ const paws=(()=>{
  function check(){if(!free(cat.x,cat.z)){cat.x=.36;cat.z=2.55}storePosition()}
  // Shortest paths around the counter, bench and visitor on a grid, then visibility smoothing.
  function path(x,z){
-  const size=.13,W=71,H=36,start=[cat.x,cat.z],point=i=>[(i%W)*size-4.45,Math.floor(i/W)*size-1.1];
+  const size=.13,W=71,H=51,start=[cat.x,cat.z],point=i=>[(i%W)*size-4.45,Math.floor(i/W)*size-3.1];
   function clear([x,z],[a,b]){
    const n=Math.max(1,Math.ceil(Math.hypot(x-a,z-b)/.045));
    for(let k=1;k<=n;k++)if(!free(x+(a-x)*k/n,z+(b-z)*k/n))return false;
@@ -51,8 +52,9 @@ const paws=(()=>{
   document.body.classList.toggle('onway',!!route.length)
  }
  function go(act){
-  if(!stops[act]||act!==task()[0]||dialog||mode!=='shop')return;
-  move(...stops[act].slice(0,2),act)
+  const dest=District.stop(act)||stops[act];
+  if(!dest||(!District.custom(act)&&act!==task()[0])||dialog||mode!=='shop')return;
+  move(...dest.slice(0,2),act)
  }
  function tap(x,y,project){
   const [cx,cy]=project([cat.x,.88,cat.z]),scale=innerHeight/camera().h;
@@ -92,10 +94,11 @@ const paws=(()=>{
   if(!travel&&now-rest>1030&&now-rest<2010&&Math.abs(Math.sin((rotation-cat.a)/2))>.001){
    const turn=rotation-cat.a;cat.a+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*6.2);camDirty=true
   }
+  if((u||v)&&travel>.0001&&District.walkDoor())return true;
   if(arrive){rest=now;
    const act=target;target='';document.body.classList.remove('onway');save();
-   if(act&&task()[0]===act){
-    let [x,z,a]=stops[act];if(Math.hypot(cat.x-x,cat.z-z)<.33){cat.a=a;cat.speed=0;shopAction(act,undefined,true)}
+   if(act&&(District.custom(act)||task()[0]===act)){
+    let [x,z,a]=District.stop(act)||stops[act];if(Math.hypot(cat.x-x,cat.z-z)<.33){cat.a=a;cat.speed=0;if(District.custom(act))District.arrived(act);else shopAction(act,undefined,true)}
    }
   }
   return !!(cat.speed||keys.size||route.length||arrive)

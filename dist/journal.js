@@ -27,13 +27,14 @@ const Journal=(()=>{
  const isOpen=g=>g.day?day()>=g.day:g.tier<=state.tier;
  const available=()=>garments.filter(isOpen);
  function pick(){
-  const list=available().filter(g=>g!==item());
+  const list=available().filter(g=>g!==item()&&g!==garments[state.other?.idx]);
   const unlock=list.find(g=>g.day===day()&&state.orders%3===0);
   const weight=g=>state.stamps[g.id]?.count||0;
   const low=Math.min(...list.map(weight));
   const options=list.filter(g=>weight(g)===low);
   const next=unlock||options[(state.orders*7+day()*3+season())%options.length];
-  state.work=fresh(garments.indexOf(next),0)
+  state.work=fresh(garments.indexOf(next),0);state.work.serial=++state.serial;
+  if(state.other&&Town.guest(state.work)===Town.guest(state.other))state.work.guest=(Town.guest(state.other)+1)%people.length
  }
  function income(){
   const g=item(),n=grade(score()),rec=state.stamps[g.id]||{count:0,best:0};
@@ -43,16 +44,16 @@ const Journal=(()=>{
   const done=goal>state.daily&&test()&&++state.daily===goal;
   const add=done?45:0;
   if(done)state.bounties++;
-  const base=revenue();
+  const base=revenue(),xpText=Town.gain(25);
   state.cash+=base+add;state.stars+=n;state.orders++;
   if(state.orders%3===0)state.daily=0;
   const newHat=hats.find((h,i)=>i&&h[1]===state.orders);
   const opened=garments.find(g=>g.day===day()&&state.orders%3===0);
   pick();
   const news=state.orders===1?'ซ่อมร้านได้แล้ว':opened?'รับงาน'+opened.name+'ได้แล้ว':newHat?'ปลดล็อก '+newHat[0]:state.orders%3===0?'วันที่ '+day()+' · '+seasons[season()]:firstGold?'ตรา 3 ดาวดวงใหม่':'ส่งคืนเรียบร้อย';
-  note(icon('coin')+' +'+base+(add?' • ภารกิจ +45':'')+'<br>'+news,3100)
+  note(icon('coin')+' +'+base+(add?' • ภารกิจ +45':'')+'<br>'+news+xpText,3100)
  }
- const label=()=>'<b>วันที่ '+day()+' · <span class="seasonTitle">'+seasonNames[season()]+'</span></b><span><em>'+roomNames[state.room]+' · </em>'+(state.opened?(state.orders%3)+'/3 งาน':'ปิดอยู่')+'</span>';
+ const label=()=>'<b>วันที่ '+day()+'<span class="seasonTitle"> · '+seasonNames[season()]+'</span></b><span><em>'+roomNames[state.room]+' · </em>'+(state.opened?(state.orders%3)+'/3 งาน':'ปิดอยู่')+'</span>';
  const medals=()=>Object.values(state.stamps).filter(r=>r.best===3).length;
  function studio(){
   show('สีสันของร้าน','<p>ปลดล็อกด้วยตรา 3 ดาวของผ้าแต่ละแบบ<br>สะสมแล้ว '+medals()+' / 16 แบบ · มี '+state.cash+' เหรียญ</p><div class="hatList">'+looks.map(([t,k,price,wall,wood,rug],i)=>{
