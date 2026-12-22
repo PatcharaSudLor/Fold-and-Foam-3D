@@ -392,3 +392,57 @@
  #modal .buyer{gap:.36em;padding:.63em}
  #modal .buyer>svg{width:3.5em;height:3.5em}
 }
+
+/* Shop hours and the evening sky */
+#village{--sundown:0;--sunX:13%;--sunY:0%;background:radial-gradient(ellipse 41% 30% at var(--sunX) var(--sunY),rgba(255,222,123,calc(.64 * var(--sundown))),transparent 89%),linear-gradient(178deg,var(--zenith,#82d1ea) 0%,var(--rose,#c9eaf8) 17%,var(--gold,#ffe6a9) 29%,#abd882 55%)}
+#village:before{content:'';position:absolute;left:var(--sunX);top:var(--sunY);width:min(9vh,10vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(#ffffe9,#ffdb76);box-shadow:0 0 1vh .4vh #fffcb477,0 0 4vh 2vh #ffd971aa,0 0 8vh 4vh #ff9a6277;opacity:var(--sundown)}
+#glow{position:absolute;inset:0;pointer-events:none;opacity:var(--sundown);background:radial-gradient(ellipse 25% 18% at var(--sunX) var(--sunY),#ffd0705e,transparent 97%),linear-gradient(175deg,#ff998500 10%,#fc866e1a 36%,#4a295c28 93%)}
+#game[data-mode=menu] #glow{display:none}
+#dayClock{gap:.38em;color:#704027;border:0;font-weight:800;background:#ffe2a0;padding:.53em .7em;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 .1em #e9af64;border-radius:1em;line-height:1.2}
+#dayClock i{width:1.05em;height:1.05em;border:2px solid currentColor;border-radius:50%;position:relative;display:block;background:#fff8dd}
+#dayClock i:before{content:'';position:absolute;bottom:41%;left:40%;width:25%;height:34%;border:solid currentColor;border-width:0 0 .13em .13em}
+.marketClock{display:flex;justify-content:space-between;align-items:center;background:#d4f2e7;color:#26635a;padding:.54em .85em;border-radius:1em;font-size:.93em;margin-bottom:.85em}
+.marketClock b{font-variant-numeric:tabular-nums}
+#game #modal:is(.accounts,.closing){width:min(92%,26em);padding:1.65em 1.7em 1.55em;background:linear-gradient(#fff4cf,#fff9e8 45%)}
+#shade:has(.closing){backdrop-filter:none;background:linear-gradient(90deg,#50184205,#5d295540);justify-items:end;padding-right:7vw}
+#game #modal.closing{border-color:#763c46;box-shadow:0 .36em #c87956,0 .52em #72353a,0 1em 2.45em #3f133255,inset 0 0 0 .32em #fffaf0}
+#game #modal:is(.accounts,.closing) h2{margin:.1em 0;font-size:1.43em}
+.receiptHead{color:#a66157;font-weight:800;letter-spacing:.12em;font-size:.78em}
+.totals,.ledger>div{display:flex;justify-content:space-between;gap:.62em}
+.totals{margin:1.15em 0 .85em}
+.totals span{background:#d6f2dc;border-radius:1em;padding:.56em;flex:1;font-size:.91em}
+.totals span+span{background:#ffe0d5}
+.totals b{display:block;font-size:1.44em}
+.credit{color:#177455}.debit{color:#ad473a}
+.ledger>div{font-size:.91em;margin:.22em 0}
+.ledger .net{font-size:1.13em;margin:.56em 0 .43em;border-block:2px dashed #d7ae77;padding:.5em 0}
+#modal:is(.closing,.accounts) p{margin:.94em 0;font-size:.9em;color:#87564a}
+#reaction{pointer-events:none;position:absolute;z-index:4;background:#fff9dc;color:#774233;padding:.4em .76em;border:2px solid #703d30;box-shadow:0 .27em #db9160,0 .43em #733e35;border-radius:1.4em;transform:translate(-50%,-100%);white-space:nowrap;animation:cheer 1.84s both;font-weight:700;font-size:clamp(12px,1.18vw,20px)}
+#reaction em{font-size:1.75em;vertical-align:middle;font-style:normal;display:inline-block;animation:greet .44s alternate 4}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,-55%) scale(.7)}15%,78%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-135%)}}
+@keyframes greet{from{transform:rotate(-9deg)}to{transform:rotate(9deg) translateY(-.13em)}}
+#game.reacting #spot{visibility:hidden}
+@media(max-aspect-ratio:119/100),(max-width:960px){
+ #status .seasonTitle,#dayClock i{display:none}
+ #game[data-mode=shop] #status{padding:.45em;gap:.4em}
+ #dayClock{font-size:.95em;padding:.5em}
+}
+@media(max-aspect-ratio:91/100){
+ #game[data-mode=shop] #status{max-width:47%}
+ #game[data-mode=shop] #status>div span{font-size:.84em}
+ #game[data-mode=shop] #status>div b{font-size:1em}
+ #game[data-mode=shop] #status .lv{min-width:2.8em;padding:.44em}
+}
+@media(max-width:680px){
+ #shade:has(.closing){place-items:center;padding:0}
+ #game #modal:is(.accounts,.closing){font-size:clamp(13px,3.55vw,16px)}
+}
+@media(max-width:365px){
+ #game[data-mode=shop] #status{font-size:9px;gap:.22em}
+}
+
+#game:has(#modal.closing):has(#shade:not([hidden])) :is(#status,#wallet,#viewControls,#walkHere,#travel,#infoBar,#spot,#machines,#actions,#note){visibility:hidden}
+#game[data-mode=shop] #dayClock:focus-visible{outline-color:#177455}
+@media(max-aspect-ratio:91/100){
+ #village:before{width:min(7.4vh,13vw)}
+}

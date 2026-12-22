@@ -1,7 +1,7 @@
 'use strict';
 const Journal=(()=>{
  Object.assign(state,{music:true,volume:44,hat:0,closet:[],paint:0,swatches:[],stamps:{},daily:0,bounties:0,...state});
- const day=()=>Math.floor(state.orders/3)+1,season=()=>Math.floor((day()-1)/7)%4,year=()=>Math.floor((day()-1)/28)+1;
+ const day=()=>state.shift?.number??(Math.floor(state.orders/3)+1),season=()=>Math.floor((day()-1)/7)%4,year=()=>Math.floor((day()-1)/28)+1;
  const seasonNames=['ใบไม้ผลิ','หน้าร้อน','ใบไม้ร่วง','หน้าหนาว'];
  const seasons=['ฤดูใบไม้ผลิ','ฤดูร้อน','ฤดูใบไม้ร่วง','ฤดูหนาว'];
  const condition=[
@@ -28,7 +28,7 @@ const Journal=(()=>{
  const available=()=>garments.filter(isOpen);
  function pick(){
   const list=available().filter(g=>g!==item()&&g!==garments[state.other?.idx]);
-  const unlock=list.find(g=>g.day===day()&&state.orders%3===0);
+  const unlock=list.find(g=>g.day===day()&&!state.stamps[g.id]);
   const weight=g=>state.stamps[g.id]?.count||0;
   const low=Math.min(...list.map(weight));
   const options=list.filter(g=>weight(g)===low);
@@ -45,15 +45,13 @@ const Journal=(()=>{
   const add=done?45:0;
   if(done)state.bounties++;
   const base=revenue(),xpText=Town.gain(25);
-  state.cash+=base+add;state.stars+=n;state.orders++;
-  if(state.orders%3===0)state.daily=0;
+  Shift.book('service',base);if(add)Shift.book('reward',add);state.stars+=n;state.orders++;state.shift.jobs++;
   const newHat=hats.find((h,i)=>i&&h[1]===state.orders);
-  const opened=garments.find(g=>g.day===day()&&state.orders%3===0);
   pick();
-  const news=state.orders===1?'ซ่อมร้านได้แล้ว':opened?'รับงาน'+opened.name+'ได้แล้ว':newHat?'ปลดล็อก '+newHat[0]:state.orders%3===0?'วันที่ '+day()+' · '+seasons[season()]:firstGold?'ตรา 3 ดาวดวงใหม่':'ส่งคืนเรียบร้อย';
+  const news=newHat?'ปลดล็อก '+newHat[0]:firstGold?'ตรา 3 ดาวดวงใหม่':'ส่งคืนเรียบร้อย';
   note(icon('coin')+' +'+base+(add?' • ภารกิจ +45':'')+'<br>'+news+xpText,3100)
  }
- const label=()=>'<b>วันที่ '+day()+'<span class="seasonTitle"> · '+seasonNames[season()]+'</span></b><span><em>'+roomNames[state.room]+' · </em>'+(state.opened?(state.orders%3)+'/3 งาน':'ปิดอยู่')+'</span>';
+ const label=()=>'<b>วันที่ '+day()+'<span class="seasonTitle"> · '+seasonNames[season()]+'</span></b><span>'+(state.opened?'ส่งแล้ว '+state.shift.jobs+' งาน':'ร้านปิด')+'</span>';
  const medals=()=>Object.values(state.stamps).filter(r=>r.best===3).length;
  function studio(){
   show('สีสันของร้าน','<p>ปลดล็อกด้วยตรา 3 ดาวของผ้าแต่ละแบบ<br>สะสมแล้ว '+medals()+' / 16 แบบ · มี '+state.cash+' เหรียญ</p><div class="hatList">'+looks.map(([t,k,price,wall,wood,rug],i)=>{
@@ -65,7 +63,7 @@ const Journal=(()=>{
   if(!looks[i]||medals()<looks[i][1]||state.room<2)return;
   if(i&&!state.swatches.includes(i)){
    if(state.cash<looks[i][2])return;
-   state.cash-=looks[i][2];state.swatches.push(i)
+   Shift.book('decor',-looks[i][2]);state.swatches.push(i)
   }
   state.paint=i;save();closeDialog();scene();roomUI();party();note(looks[i][0])
  }
@@ -74,11 +72,11 @@ const Journal=(()=>{
   let body='';
   if(page==='today'){
    body=`<div class="journalDay season${season()}"><h3>วันที่ ${day()} · ${seasons[season()]} ปีที่ ${year()}</h3>
-    <b>ส่งผ้าแล้ว ${state.orders%3} จาก 3 ชิ้นวันนี้</b>
+    <b>วันนี้ส่งคืนแล้ว ${state.shift.jobs} งาน</b>
     <div class="seasons">${seasonNames.map((s,i)=>'<span class="'+(season()===i?'selected':'')+'">'+s+'</span>').join('')}</div></div>
     <div class="jobGoal"><b>${text}</b><progress max="${goal}" value="${n}"></progress>
     <span>${n>=goal?'สำเร็จแล้ว · รับ 45 เหรียญแล้ว':n+' / '+goal+' · รางวัล 45 เหรียญ'}</span></div>
-    <p>ส่งครบ 3 ชิ้นจะขึ้นวันใหม่และเปลี่ยนภารกิจ<br>ฤดูกาลเปลี่ยนทุก 7 วัน เล่นต่อได้ทุกปี</p>
+    <p>เปิด 08:00–18:00 น. · แตะนาฬิกาเพื่อดูบัญชี<br>ฤดูกาลเปลี่ยนทุก 7 วัน เล่นต่อได้ทุกปี</p>
     <div class="records">ส่งแล้ว ${state.orders} งาน · สำเร็จ ${state.bounties} ภารกิจ · ${state.stars} ดาว</div>`;
   }else if(page==='album'){
    body='<p>สะสมตราด้วยการส่งงาน 3 ดาว · '+medals()+' / '+garments.length+' แบบ</p><div class="stampGrid">'+garments.map(g=>{
@@ -97,7 +95,7 @@ const Journal=(()=>{
   if(!hats[i]||state.orders<hats[i][1])return;
   if(i&&!state.closet.includes(i)){
    if(state.cash<hats[i][2])return;
-   state.cash-=hats[i][2];state.closet.push(i)
+   Shift.book('decor',-hats[i][2]);state.closet.push(i)
   }
   state.hat=i;save();closeDialog();scene();roomUI();beep([659,784,988]);note(hats[i][0])
  }

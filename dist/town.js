@@ -92,12 +92,13 @@ const Town=(()=>{
   const info=(seed?flora:catalog)[i];if(!info)return;
   const inv=seed?d.seeds:d.stock;
   if(seed&&!d.garden||level()<info[1]||s.cash<info[2]||(!seed&&(!d.shop||stock()>=capacity()))||(seed&&(inv[i]||0)>=12))return;
-  s.cash-=info[2];inv[i]=(inv[i]||0)+1;if(!seed)request();
+  if(!Market.take(seed,i))return;
+  Shift.book(seed?'seeds':'supply',-info[2]);inv[i]=(inv[i]||0)+1;if(!seed)request();
   return (seed?info[0]:garments[info[0]].name)+' เข้าคลังแล้ว'
  }
  function sell(i){
   if(!d.shop||d.request!==i||!(d.stock[i]>0)||left(d.nextSale||0))return;
-  d.stock[i]--;d.sales++;s.cash+=catalog[i][3];d.nextSale=Date.now()+11000;
+  d.stock[i]--;d.sales++;Shift.book('clothes',catalog[i][3]);d.nextSale=Date.now()+11000;
   request();
   return 'ขายแล้ว +'+catalog[i][3]+' · กำไร '+(catalog[i][3]-catalog[i][2])+gain(12)
  }
@@ -105,7 +106,7 @@ const Town=(()=>{
  function expand(z){
   const price=prices[z]?.[d[z]];
   if(!price||s.cash<price||z==='shop'&&s.room<3)return;
-  s.cash-=price;d[z]++;party();
+  Shift.book('upgrade',-price);d[z]++;party();
   return zones[z]+' ระดับ '+d[z]
  }
  return {d,zones,level,levels,gain,flora,catalog,plots,plantStage,ripe,stock,capacity,seconds,time,left,bay,count,addBay,guest,waiting,bayText,hasSecond,counter,select,tick,request,harvest,plant,water,buy,sell,prices,expand}

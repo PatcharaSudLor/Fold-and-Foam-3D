@@ -92,7 +92,7 @@ function show(title,body,type){paws.cancel();
  $('note').classList.remove('show');dialog=type;$('modal').className=type;$('modal').innerHTML=round('close','close','ปิด')+`<h2 id="heading">${title}</h2>`+body;
  $('shade').hidden=false;$('modal').querySelector('button').focus({preventScroll:true})
 }
-function closeDialog(){if(dialog==='ironGame')save();Laundry.reset();if(dialog==='result'&&at()===lessons().length){if(practice){practice=fresh(practice.idx)}else state.work.phase=3;save();drawBoard()}dialog='';$('shade').hidden=true}
+function closeDialog(){if(dialog==='closing'&&Shift.night())return;if(dialog==='ironGame')save();Laundry.reset();if(dialog==='result'&&at()===lessons().length){if(practice){practice=fresh(practice.idx)}else state.work.phase=3;save();drawBoard()}dialog='';$('shade').hidden=true}
 function catalog(){
  if(!practice)practiceFrom=mode;
  show('เลือกผ้าที่อยากฝึก','<p>ฝึกได้ทุกแบบโดยไม่เสียเหรียญ งานลูกค้าจะเก็บไว้ให้</p><div class="catalog">'+garments.map((g,i)=>`<button data-do="try-${i}"><img src="${preview(g)}" alt=""><b>${g.name}</b><small>${recipe(g.id).length} ขั้น</small> ${stars(grade(state.best[g.id]))}</button>`).join('')+'</div>'+ (practice?btn('return','ออกจากโหมดฝึก','basket','green'):''),'library')

@@ -597,12 +597,67 @@ progress::-webkit-progress-value{background:#35b197}
  #modal .buyer{gap:.36em;padding:.63em}
  #modal .buyer>svg{width:3.5em;height:3.5em}
 }
+
+/* Shop hours and the evening sky */
+#village{--sundown:0;--sunX:13%;--sunY:0%;background:radial-gradient(ellipse 41% 30% at var(--sunX) var(--sunY),rgba(255,222,123,calc(.64 * var(--sundown))),transparent 89%),linear-gradient(178deg,var(--zenith,#82d1ea) 0%,var(--rose,#c9eaf8) 17%,var(--gold,#ffe6a9) 29%,#abd882 55%)}
+#village:before{content:'';position:absolute;left:var(--sunX);top:var(--sunY);width:min(9vh,10vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(#ffffe9,#ffdb76);box-shadow:0 0 1vh .4vh #fffcb477,0 0 4vh 2vh #ffd971aa,0 0 8vh 4vh #ff9a6277;opacity:var(--sundown)}
+#glow{position:absolute;inset:0;pointer-events:none;opacity:var(--sundown);background:radial-gradient(ellipse 25% 18% at var(--sunX) var(--sunY),#ffd0705e,transparent 97%),linear-gradient(175deg,#ff998500 10%,#fc866e1a 36%,#4a295c28 93%)}
+#game[data-mode=menu] #glow{display:none}
+#dayClock{gap:.38em;color:#704027;border:0;font-weight:800;background:#ffe2a0;padding:.53em .7em;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 .1em #e9af64;border-radius:1em;line-height:1.2}
+#dayClock i{width:1.05em;height:1.05em;border:2px solid currentColor;border-radius:50%;position:relative;display:block;background:#fff8dd}
+#dayClock i:before{content:'';position:absolute;bottom:41%;left:40%;width:25%;height:34%;border:solid currentColor;border-width:0 0 .13em .13em}
+.marketClock{display:flex;justify-content:space-between;align-items:center;background:#d4f2e7;color:#26635a;padding:.54em .85em;border-radius:1em;font-size:.93em;margin-bottom:.85em}
+.marketClock b{font-variant-numeric:tabular-nums}
+#game #modal:is(.accounts,.closing){width:min(92%,26em);padding:1.65em 1.7em 1.55em;background:linear-gradient(#fff4cf,#fff9e8 45%)}
+#shade:has(.closing){backdrop-filter:none;background:linear-gradient(90deg,#50184205,#5d295540);justify-items:end;padding-right:7vw}
+#game #modal.closing{border-color:#763c46;box-shadow:0 .36em #c87956,0 .52em #72353a,0 1em 2.45em #3f133255,inset 0 0 0 .32em #fffaf0}
+#game #modal:is(.accounts,.closing) h2{margin:.1em 0;font-size:1.43em}
+.receiptHead{color:#a66157;font-weight:800;letter-spacing:.12em;font-size:.78em}
+.totals,.ledger>div{display:flex;justify-content:space-between;gap:.62em}
+.totals{margin:1.15em 0 .85em}
+.totals span{background:#d6f2dc;border-radius:1em;padding:.56em;flex:1;font-size:.91em}
+.totals span+span{background:#ffe0d5}
+.totals b{display:block;font-size:1.44em}
+.credit{color:#177455}.debit{color:#ad473a}
+.ledger>div{font-size:.91em;margin:.22em 0}
+.ledger .net{font-size:1.13em;margin:.56em 0 .43em;border-block:2px dashed #d7ae77;padding:.5em 0}
+#modal:is(.closing,.accounts) p{margin:.94em 0;font-size:.9em;color:#87564a}
+#reaction{pointer-events:none;position:absolute;z-index:4;background:#fff9dc;color:#774233;padding:.4em .76em;border:2px solid #703d30;box-shadow:0 .27em #db9160,0 .43em #733e35;border-radius:1.4em;transform:translate(-50%,-100%);white-space:nowrap;animation:cheer 1.84s both;font-weight:700;font-size:clamp(12px,1.18vw,20px)}
+#reaction em{font-size:1.75em;vertical-align:middle;font-style:normal;display:inline-block;animation:greet .44s alternate 4}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,-55%) scale(.7)}15%,78%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-135%)}}
+@keyframes greet{from{transform:rotate(-9deg)}to{transform:rotate(9deg) translateY(-.13em)}}
+#game.reacting #spot{visibility:hidden}
+@media(max-aspect-ratio:119/100),(max-width:960px){
+ #status .seasonTitle,#dayClock i{display:none}
+ #game[data-mode=shop] #status{padding:.45em;gap:.4em}
+ #dayClock{font-size:.95em;padding:.5em}
+}
+@media(max-aspect-ratio:91/100){
+ #game[data-mode=shop] #status{max-width:47%}
+ #game[data-mode=shop] #status>div span{font-size:.84em}
+ #game[data-mode=shop] #status>div b{font-size:1em}
+ #game[data-mode=shop] #status .lv{min-width:2.8em;padding:.44em}
+}
+@media(max-width:680px){
+ #shade:has(.closing){place-items:center;padding:0}
+ #game #modal:is(.accounts,.closing){font-size:clamp(13px,3.55vw,16px)}
+}
+@media(max-width:365px){
+ #game[data-mode=shop] #status{font-size:9px;gap:.22em}
+}
+
+#game:has(#modal.closing):has(#shade:not([hidden])) :is(#status,#wallet,#viewControls,#walkHere,#travel,#infoBar,#spot,#machines,#actions,#note){visibility:hidden}
+#game[data-mode=shop] #dayClock:focus-visible{outline-color:#177455}
+@media(max-aspect-ratio:91/100){
+ #village:before{width:min(7.4vh,13vw)}
+}
 </style>
 </head>
 <body>
 <main id="game" data-mode="menu">
   <section id="village" aria-label="ร้านซักผ้าสามมิติ">
     <canvas id="world"></canvas>
+    <div id="glow"></div><div id="reaction" hidden></div>
     <div id="motes" aria-hidden="true"></div>
     <div id="splash"></div>
     <div id="status"></div>
@@ -1098,63 +1153,25 @@ function thumb(g){
 </script>
 <script>
 'use strict';
-// Local shopfront props are built once per scene. The two leaves turn around their outer jambs.
-function streetscape({box,ball,rod,cyl,disc,pipe,pot,shadow,group,around,hinge,cream,snow,wood,tan,deep,pink,gold}){
- const cocoa='#814330',oak='#aa603e',brass='#e9a245',mulberry='#9e4952',coral='#ec7d76',plum='#763e45',mint='#538e86';
- const pair=[-1,1];
- function portal(){
-  const open=state.room>=3;
-  around(4.62,.008,2.84,.41,()=>{
-   shadow(0,.014,0,1.9,.95,.46);
-   box(0,.04,0,2.61,.118,1.02,oak,.045);
-   box(0,.106,.11,2.33,.094,.96,tan,.043);
-   box(0,.157,.69,1.82,.057,.61,open?coral:mint,.032);
-   for(const s of pair){
-    box(s*1.073,1.518,0,.254,3.024,.377,cocoa,.043);
-    box(s*1.07,1.533,.194,.141,2.73,.056,tan,.018);
-    for(const y of [.23,2.78])box(s*1.073,y,0,.34,.226,.443,oak,.031);
-    for(const y of [.662,2.15])cyl(s*.909,y,.136,.043,.256,brass,8);
-    hinge(s*.927,.119,s,()=>{
-     const x=s*.466;
-     box(x,1.416,0,.929,2.578,.141,open?mulberry:'#976952',.038);
-     box(x,.571,.067,.763,.664,.067,open?coral:'#c18d68',.034);
-     box(x,.571,.11,.604,.507,.032,open?mulberry:'#aa7455',.015);
-     box(x,1.863,.078,.775,1.33,.076,cream,.033);
-     box(x,1.863,.108,.69,1.244,.061,open?'#9fdcd5':'#86aaa8',.019);
-     for(const j of pair)group(x,1.87+j*.153,.148,0,0,-.52,()=>box(0,0,0,.63,j>0?.102:.05,.015,'#e1faf3'));
-     box(x,1.928,.153,.714,.053,.039,cream);
-     box(s*.13,1.089,.124,.107,.291,.046,cocoa,.022);
-     ball(s*.13,1.16,.204,.081,.081,.074,gold)
-    })
-   }
-   box(0,2.85,0,2.415,.263,.441,cocoa,.048);
-   box(0,3.151,0,2.33,.514,.367,open?mulberry:plum,.063);
-   for(let i=-4;i<=4;i++){
-    const c=i%2?cream:open?coral:'#cca586';
-    group(i*.277,2.943,.294,.293,0,0,()=>box(0,0,0,.282,.12,.826,c,.018));
-    disc(i*.277,2.788,.667,.142,.106,c,12)
-   }
-   // Hanger crest and a brass lock on the double doors.
-   disc(0,3.31,.23,.434,.132,cocoa);
-   disc(0,3.31,.309,.384,.066,cream);
-   pipe([[0,3.35,.368],[.073,3.412,.368],[.05,3.49,.368],[-.017,3.495,.368],[-.071,3.448,.368]],.027,mulberry);
-   pipe([[0,3.35,.368],[.267,3.2,.368],[-.267,3.2,.368],[0,3.35,.368]],.029,mulberry);
-   if(!open){
-    pipe([[-.1,1.013,.238],[-.1,1.192,.238],[0,1.254,.238],[.1,1.192,.238],[.1,1.013,.238]],.036,plum);
-    box(0,.981,.253,.354,.281,.114,brass,.033);disc(0,.998,.321,.046,.018,cocoa)
-   }
-   pot(1.203,.084,.319,.802,open)
-  })
- }
+function streetscape({box,ball,rod,cyl,group,deep,gold,cream}){
  function lane(){
+  if(state.room===3){
+   // Direction sign at the end of the outside route.
+   group(6.68,0,4.43,0,.41,0,()=>{
+    box(0,.54,0,.136,1.16,.156,'#945038',.02);
+    box(0,1.1,0,1.13,.54,.134,deep,.062);
+    box(-.07,1.1,.084,.61,.091,.053,cream,.013);
+    for(let k of [-1,1])group(.185,1.1+k*.085,.092,0,0,-k*.725,()=>box(0,0,0,.336,.091,.058,cream,.017))
+   })
+  }
   const base='#d69768',pavers=['#edbb89','#f6ca96','#f1bf8a','#ffdaa7'];
   box(0,-.041,6.08,64,.117,2.326,base);
   for(let i=-16;i<=16;i++){
    for(let k=-1;k<=1;k++)box(i*1.04+(k===0?.52:0),.013,6.08+.654*k,1.022,.065,.635,pavers[Math.abs(i*17+k*7)%4],.033);
-   for(let s of pair)box(1.04*i,.045,6.08+s*1.075,1.023,.109,.184,'#ffdfac',.021)
+   for(let s of [-1,1])box(1.04*i,.045,6.08+s*1.075,1.023,.109,.184,'#ffdfac',.021)
   }
   for(let j=0;j<3;j++)box(-1.681+j*.814,.041,4.482,.788,.104,1.167,pavers[j],.032);
-  for(const s of pair){
+  for(const s of [-1,1]){
    const x=s<0?-6.75:8.21;
    cyl(x,.114,4.631,.236,.269,deep);cyl(x,1.034,4.631,.087,1.886,deep);
    cyl(x,1.915,4.631,.272,.128,deep,8);cyl(x,2.235,4.631,.282,.534,'#ffdc8c',8,.206);
@@ -1162,7 +1179,7 @@ function streetscape({box,ball,rod,cyl,disc,pipe,pot,shadow,group,around,hinge,c
    cyl(x,2.611,4.631,.075,.255,deep,8,.417);ball(x,2.785,4.631,.101,.1,.1,gold)
   }
  }
- return {lane,portal}
+ return {lane}
 }
 </script>
 <script>
@@ -1241,6 +1258,7 @@ const Studio=(()=>{
  }
  const sph=new Map();
  function ball(x,y,z,w,h,d,col,seg=10){
+  if(seg>=9&&Math.max(w,h,d)<.112)seg=7;
   if(!sph.has(seg)){
    let rings=Math.ceil(seg*.63),v=[];
    const point=(i,j)=>{let a=tau*i/seg,b=Math.PI*(j/rings-.5);return [cos(a)*cos(b),sin(b),sin(a)*cos(b)]};
@@ -1331,6 +1349,7 @@ const Studio=(()=>{
  uniform highp sampler2DShadow shadeTex;
  uniform sampler2D signTex;
  uniform vec3 sunDir,eye;
+ uniform float evening;
  out vec4 color;
  const vec2 turns[8]=vec2[](vec2(1.,0.),vec2(-.7,.75),vec2(0.,-1.),vec2(.72,.72),vec2(-1.,0.),vec2(-.71,-.72),vec2(0.,1.),vec2(.71,-.71));
  float shade(float nd){
@@ -1357,10 +1376,24 @@ const Studio=(()=>{
   vec3 rgb=c*(ambient+direct*sh)+vec3(.072,.034,.018)*(1.-N.y)*.48+reflected*c.r;
   rgb+=vec3(.067,.056,.03)*pow(max(0.,dot(normalize(eye+sunDir),N)),20.)*sh;
   rgb=mix(rgb,vec3(.77,.91,.83),smoothstep(10.,24.,length(world.xz))*.59);
-  color=vec4(rgb,1.);
+  // Evening light from the west, peach highlights and violet shadows.
+  float warm=max(0.,dot(N,normalize(vec3(-.93,.3,.25))))*sh;
+  vec3 sunset=rgb*vec3(.915,.711,.626)+vec3(.046,.013,.089)+warm*vec3(.29,.17,.055);
+  float horizon=smoothstep(6.8,13.,length(world.xz))*smoothstep(0.,4.,-world.z);
+  sunset=mix(sunset,vec3(.95,.49,.49),horizon*.53);
+  if(c.r>.92&&c.g>.60&&c.g<.94&&c.b<.62&&world.y>1.65)
+    sunset+=vec3(.36,.22,.045);
+  color=vec4(mix(rgb,sunset,evening),1.);
  }`;
  let canvas,gl,buf,depthMap,fbo,program,depth,frameNo=0,pixels=0,dirty=true,invalid=true;
- const D=1536;
+ const D=1280;
+ const locations=new WeakMap();
+ function uniform(p,k){
+  let slots=locations.get(p);if(!slots){slots=new Map();locations.set(p,slots)}
+  if(!slots.has(k))slots.set(k,gl.getUniformLocation(p,k));
+  return slots.get(k)
+ }
+ let capacity=0;
  function init(c){
   canvas=c;gl=c.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:true});
   if(!gl){software(c);return}
@@ -1375,7 +1408,7 @@ const Studio=(()=>{
    return p
   }
   program=make(frag);depth=make('#version 300 es\nprecision highp float;void main(){}');
-  buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  capacity=0;buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   for(let i=0;i<4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,48,12*i)}
   depthMap=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,depthMap);
@@ -1394,20 +1427,27 @@ const Studio=(()=>{
   c.addEventListener('webglcontextlost',e=>{e.preventDefault();invalid=true});
   c.addEventListener('webglcontextrestored',()=>{init(c);upload()});
  }
- function upload(){
-  if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,cursor),gl.STATIC_DRAW)}
+ function upload(offset=0){
+  if(gl){
+   gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+   if(capacity<cursor){
+    capacity=Math.ceil(cursor/262144)*262144;
+    gl.bufferData(gl.ARRAY_BUFFER,capacity*4,gl.DYNAMIC_DRAW);offset=0
+   }
+   gl.bufferSubData(gl.ARRAY_BUFFER,offset*4,data,offset,cursor-offset)
+  }
   dirty=invalid=true
  }
  const matrix=rows=>[...rows[0].map((_,i)=>rows.map(row=>row[i]))].flat();
  function render(cam,tm,arrive,wash,unpack){
   let ratio=Math.min(devicePixelRatio||1,1.65,(gl?1900:1100)/innerWidth,(gl?1450:1040)/innerHeight),width=Math.round(innerWidth*ratio),height=Math.round(innerHeight*ratio);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;dirty=true}
-  pose();streetPose(tm,arrive);swingDoor(Math.max(0,-unpack));unpack=Math.max(0,unpack);let b=basis(cam.a,cam.e);
+  const reaction=Thanks.pose(tm*1000);pose(reaction);streetPose(tm,arrive,reaction);let b=basis(cam.a,cam.e);
   const project=p=>[(cam.x+dot(add(p,mul(cam.t,-1)),b[0])/cam.h*height/width)*innerWidth,(cam.y-dot(add(p,mul(cam.t,-1)),b[1])/cam.h)*innerHeight];
   if(!gl){cpuDraw(cam,b,tm,unpack);return project}
   if(gl.isContextLost())return project;
   const frame=(p,pass)=>{
-   gl.useProgram(p);const loc=k=>gl.getUniformLocation(p,k);
+   gl.useProgram(p);const loc=k=>uniform(p,k);
    gl.uniformMatrix3fv(loc('light'),false,matrix(axes));gl.uniformMatrix3fv(loc('camera'),false,matrix(b));
    gl.uniform3fv(loc('target'),cam.t);gl.uniform2f(loc('scale'),height*2/(cam.h*width),2/cam.h);
    gl.uniform2f(loc('offset'),cam.x*2-1,1-cam.y*2);
@@ -1418,14 +1458,15 @@ const Studio=(()=>{
   };
   if(invalid){
    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,D,D);frame(depth,0);
-   gl.uniform1f(gl.getUniformLocation(depth,'enter'),0);
+   gl.uniform1f(uniform(depth,'enter'),0);
    gl.drawArrays(gl.TRIANGLES,0,staticCount);gl.bindFramebuffer(gl.FRAMEBUFFER,null);invalid=false
   }
   gl.viewport(0,0,width,height);frame(program,1);
-  gl.uniform3fv(gl.getUniformLocation(program,'sunDir'),sun);
-  gl.uniform3fv(gl.getUniformLocation(program,'eye'),b[2]);
-  gl.uniform1i(gl.getUniformLocation(program,'shadeTex'),0);
-  gl.uniform1i(gl.getUniformLocation(program,'signTex'),1);
+  gl.uniform1f(uniform(program,'evening'),Shift.dusk);
+  gl.uniform3fv(uniform(program,'sunDir'),sun);
+  gl.uniform3fv(uniform(program,'eye'),b[2]);
+  gl.uniform1i(uniform(program,'shadeTex'),0);
+  gl.uniform1i(uniform(program,'signTex'),1);
   gl.drawArrays(gl.TRIANGLES,0,vertexCount);
   gl.enable(gl.BLEND);gl.depthMask(false);
   gl.drawArrays(gl.TRIANGLES,vertexCount,cursor/12-vertexCount);
@@ -1977,13 +2018,19 @@ const Studio=(()=>{
     }
     pot(4.52,0,1.42,1.15,true)
    }
+   counter()
+  })
+ }
+ function laundryProps(){
+  const old=level===0;
+  group(0,.127,0,0,0,0,()=>{
    washer(-3.35,-2.396);
    if(power>1)washer(-1.174,-2.397,true);
    else{
     basket3(-1.228,.01,-2.328,1.31);
     if(old){box(-1.113,.335,-2.961,1.174,.67,.923,'#a46d43',.044);plankPatch(-1.161,.413,-2.455,1.019,.119,-.29)}
    }
-   counter();workbench();
+   workbench();
 
   })
  }
@@ -1996,6 +2043,10 @@ const Studio=(()=>{
   
   const j=state.work,carry=District.zone()==='wash'&&(j.phase===1&&!j.washEnd&&!j.loaded||j.phase===2&&j.collected&&!j.atTable);
   const packed=District.zone()==='wash'&&j.phase===3;
+  const key=state.hat+'/'+(carry?'basket'+j.idx:packed?'parcel'+wrapped:'idle');
+  if(catMesh?.key===key){
+   actor={start,base:catMesh.base,sx:0};appendMesh(actor.base);return
+  }
   kitten(0,0,0,1,0,false,carry||packed);
   if(carry||packed){
    // Chest-height load and forepaws share body movement, independent of foot swing.
@@ -2009,19 +2060,28 @@ const Studio=(()=>{
     basket3(0,.218,.577,.593,false);
     for(let i=0;i<3;i++)ball((i-1)*.163,.49,.579,.119,.101,.134,[cream,garments[j.idx].color,blue][i],10)
    }else{
+    moving(21,()=>{
     box(0,.374,.585,.65,.304,.444,wrapped?pink:tan,.045);
     box(0,.374,.585,.075,.316,.46,cream,.008);
     box(0,.374,.585,.662,.316,.069,cream,.008);
     if(wrapped)for(let side of [-1,1])ball(side*.069,.553,.585,.078,.046,.05,gold)
+    })
    }
   }
   const h=state.hat,colors=['',pink,honey,blue,'#c493dd','#89ad51','#65c3e0','#e64859','#ffd043'];
   const color=colors[h];
   if(h){
    if(h===1||h===7){
-    const x=h===1?.299:0,y=h===1?1.295:.541;
-    for(let j of [-1,1])ball(x+.12*j,y,.373,.139,.123,.078,color);
-    ball(x,y,.429,.081,.08,.061,cream)
+    // Keep both loops against the curved head, in the same moving group as the ears.
+    const side=h===1?1:-1;
+    moving(3,()=>group(.315*side,1.151,.274,-.49,side*.54,side*-.22,()=>{
+     for(const j of [-1,1]){
+      group(.089*j,0,0,0,0,.18*j,()=>ball(0,0,0,.101,.09,.052,color,11));
+      ball(.093*j,.025,.042,.047,.017,.012,shine(color,1.19),7)
+     }
+     ball(0,0,.038,.052,.061,.044,color,11);
+     ball(.002,.015,.075,.023,.022,.012,cream,7)
+    }))
    }else if(h===2||h===4||h===6){
     cyl(0,1.379,0,.382,.073,color,18);
     ball(0,1.456,0,.296,.19,.262,color,15);
@@ -2040,22 +2100,29 @@ const Studio=(()=>{
    }
   }
   shades.length=howMany;
-  actor={start,base:data.slice(start,cursor),sx:0};
+  actor={start,base:data.slice(start,cursor),sx:0};catMesh={key,base:actor.base};
  }
- function pose(){
+ function streetDrop(){return District.zone()==='wash'?Math.min(.093,Math.max(0,(paws.cat.z-3.73)*.16)):0}
+ function pose(reaction){
   if(!actor)return;
   const q=paws.cat,c=cos(q.a),s=sin(q.a),src=actor.base,bob=q.speed*.084*abs(sin(q.stride)),swing=sin(q.stride)*q.speed;
   const wag=.068*sin(performance.now()*.003)-swing*.135;
-  const x0=q.x,y0=.158,z0=q.z;
+  const x0=q.x,y0=.158-streetDrop(),z0=q.z;
   for(let j=0;j<src.length;j+=12){
    const i=actor.start+j,m=src[j+11],k=m===10?1:m===11?-1:0;
    const x=src[j] + (m===12?wag*Math.min(1,Math.max(0,(-src[j+2]-.28)*2.4)):0),y=src[j+1]+(k?Math.max(0,swing*k)*.134:bob),z=src[j+2]+swing*k*.195;
    data[i]=x0+c*x+s*z;data[i+1]=y0+y;data[i+2]=z0-s*x+c*z;
+   if(m===21&&reaction){
+    const f=reaction.gift;
+    data[i]+=(-1.754-x0-s*.585)*f;
+    data[i+2]+=(3.18-z0-c*.585)*f;
+    data[i+1]+=.412*f+sin(Math.PI*f)*.37
+   }
    data[i+3]=c*src[j+3]+s*src[j+5];data[i+5]=-s*src[j+3]+c*src[j+5]
   }
   for(let j=0;j<6;j++){
    const [u,v]=sides[[0,1,2,0,2,3][j]],i=actor.sx+j*12;
-   data[i]=x0+u*.75;data[i+1]=.19;data[i+2]=z0+v*.65
+   data[i]=x0+u*.75;data[i+1]=.19-streetDrop();data[i+2]=z0+v*.65
   }
   if(gl){
    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
@@ -2064,57 +2131,70 @@ const Studio=(()=>{
   }
  }
  // Dynamic meshes share the same transforms in WebGL and the software renderer.
- const leaves=[],walkers=[];
- function hinge(x,z,side,draw){
-  const start=cursor,pivot=pos([x,0,z]);
-  around(0,0,z,0,draw);
-  leaves.push({start,pivot,side,base:data.slice(start,cursor)})
+ const walkers=[],pedestrians=[];
+ let catMesh=null;
+ function appendMesh(base){
+  if(cursor+base.length>data.length){
+   const grown=new Float32Array(Math.max(data.length*2,cursor+base.length));
+   grown.set(data);data=grown
+  }
+  data.set(base,cursor);cursor+=base.length
  }
  function flush(start,n){
   if(!gl)return;
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   gl.bufferSubData(gl.ARRAY_BUFFER,start*4,data.subarray(start,start+n))
  }
- function swingDoor(open){
-  if(!open)return;
-  for(const {start,pivot:[px,,pz],side,base} of leaves){
-   const a=side*open*1.38,c=cos(a),s=sin(a);
-   for(let j=0;j<base.length;j+=12){
-    const i=start+j,x=base[j]-px,z=base[j+2]-pz;
-    data[i]=px+c*x+s*z;data[i+2]=pz-s*x+c*z;
-    data[i+3]=base[j+3]*c+base[j+5]*s;data[i+5]=base[j+5]*c-base[j+3]*s
-   }
-   flush(start,base.length)
-  }
- }
  function addWalker(lane){
   const start=cursor,ns=shades.length;
-  customer(0,0,!lane&&Town.counter().phase===0,lane===1?2:lane===2?1:choice,true);
-  shades.length=ns;
-  walkers.push({lane,start,base:data.slice(start,cursor)})
+  let base=pedestrians[lane];
+  if(base)appendMesh(base);
+  else{
+   customer(0,0,!lane&&Town.counter().phase===0,lane===1?2:lane===2?1:choice,true);
+   shades.length=ns;base=data.slice(start,cursor);
+   if(lane)pedestrians[lane]=base
+  }
+  walkers.push({lane,start,base})
  }
- function streetPose(t,enter){
+ function streetPose(t,enter,reaction){
   for(const w of walkers){
    const {lane,start,base}=w;
    let x,z,y,a,step,scale=1;
    if(lane){
     const dir=lane===1?1:-1;
     const dx=((t*(lane===1?1.27:1.47)+(lane===1?12:7))%32)-16;
-    x=dir*dx;z=lane===1?5.61:6.58;y=.046;a=dir*1.57;scale=lane===1?.84:.9;
+    x=dir*dx;z=lane===1?5.94:6.86;y=.046;a=dir*1.57;scale=lane===1?.84:.9;
     step=sin(dx*6.1)
    }else{
-    if(!enter&&w.arrived)continue;
+    if(!enter&&w.arrived&&!reaction)continue;
     w.arrived=!enter;
     const f=Math.max(0,(enter-.15)/.85);
     x=-1.867+f*.56;z=2.749+f*3.12;y=.127*Math.max(0,Math.min(1,(4.28-z)/.41))+.054*Math.min(1,Math.max(0,(z-3.87)/.41));
     a=.226+Math.min(1,enter/.19)*3.05;step=sin(f*18.85)
    }
+   const gesture=!lane&&reaction;
+   if(gesture)a+=gesture.turn;
    const c=cos(a),s=sin(a),bob=.048*abs(step);
+   const raised=gesture?gesture.arms:0,ca=cos(raised),sa=sin(raised);
+   const tilt=gesture?gesture.lean:0,nod=gesture?gesture.bow:0;
+   const ct=cos(tilt),st=sin(tilt),cn=cos(nod),sn=sin(nod);
    for(let j=0;j<base.length;j+=12){
     const m=base[j+11],i=start+j,leg=m===14?1:m===15?-1:0,arm=m===16?1:m===17?-1:0;
-    const dx=base[j],dz=base[j+2]+step*(leg*.23*Math.max(0,1-base[j+1]*1.48)-arm*.48*Math.max(0,1.01-base[j+1]));
+    let dx=base[j],dy=base[j+1],dz=base[j+2]+step*(leg*.23*Math.max(0,1-base[j+1]*1.48)-arm*.48*Math.max(0,1.01-base[j+1]));
+    if(gesture){
+     if(arm&&(!gesture.one||arm===1)){
+      const u=dx-arm*.317,v=dy-1.006;
+      dx=arm*.317+u*ca-arm*v*sa;dy=1.006+arm*u*sa+v*ca
+     }
+     if(dy>.58){
+      const h=dy-.58;
+      dy=.58+h*cn-dz*sn;dz=h*sn+dz*cn;
+      const bent=dy-.58;dy=.58+bent*ct+dx*st;dx=dx*ct-bent*st
+     }
+     dy+=gesture.lift
+    }
     data[i]=x+scale*(c*dx+s*dz);data[i+2]=z+scale*(c*dz-s*dx);
-    data[i+1]=y+scale*(base[j+1]+(leg?Math.max(0,step*leg)*.117:bob));
+    data[i+1]=y+scale*(dy+(leg?Math.max(0,step*leg)*.117:bob));
     data[i+3]=base[j+3]*c+base[j+5]*s;data[i+5]=base[j+5]*c-base[j+3]*s
    }
    for(let j=0;j<6;j++){
@@ -2124,30 +2204,43 @@ const Studio=(()=>{
    flush(start,base.length);flush(w.sx,72)
   }
  }
-let Rooms;
+let Rooms,prefix=null;
 function build(opts){
-  walkers.length=leaves.length=0;
-  const street=streetscape({box,ball,rod,cyl,disc,pipe,pot,shadow,group,around,hinge,cream,snow,wood,tan,deep,pink,gold});
-  Rooms??=makeRooms({portal:street.portal,box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd});
+  walkers.length=0;
+  const street=streetscape({box,ball,rod,cyl,group,deep,gold,cream});
+  Rooms??=makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd});
   palette=Journal.theme();level=opts.level;power=opts.power;wrapped=opts.wrapped;opened=opts.opened;
   phase=opts.phase;choice=opts.choice;isMenu=opts.menu;
   cursor=0;shades=[];seed=1768;tr=[...X,...Y,...Z,...O];
-  garden();seed=106;if(isMenu)outside();else if(District.zone()==='wash'){street.lane();inside()}else Rooms.draw();
+  // Keep scenery and room fittings resident. Only orders, equipment and characters change on handoff.
+  const wash=!isMenu&&District.zone()==='wash';
+  const key=[isMenu,wash,level,wrapped,opened,state.paint,Journal.season()].join('/');
+  let offset=0;
+  if(!isMenu&&prefix?.key===key){
+   offset=cursor=prefix.end;seed=prefix.seed;shades=prefix.shades.slice()
+  }else{
+   garden();seed=106;
+   if(wash){street.lane();inside()}
+   prefix=isMenu?null:{key,end:cursor,seed,shades:shades.slice()}
+  }
+  if(isMenu)outside();else if(wash)laundryProps();else Rooms.draw();
   actor=null;staticCount=cursor/12;
   if(!isMenu&&District.zone()==='wash'){addWalker(1);addWalker(2);if(Town.counter())addWalker(0)}
   if(!isMenu)player();vertexCount=cursor/12;
   for(const f of shades)f();shades=[];tr=[...X,...Y,...Z,...O];
   for(const w of walkers){w.sx=cursor;shadow(0,0,0,.7,.6,.38);shades.pop()();tr=[...X,...Y,...Z,...O]}
   if(actor){actor.sx=cursor;shadow(0,0,0,.74,.62,.57);shades.pop()();tr=[...X,...Y,...Z,...O]}
-  upload()
+  upload(offset)
  }
  // Depth-buffered triangle projection for systems with WebGL switched off.
- let painter,samples,zbuf;
+ let painter,samples,zbuf,frameImage;
  function software(c){
   painter=c.getContext('2d');samples=atlas().getContext('2d').getImageData(0,0,1024,2048).data
  }
  function cpuDraw(cam,axes,t,opening){
-  const w=canvas.width,h=canvas.height,px=painter.createImageData(w,h),rgba=px.data;
+  const w=canvas.width,h=canvas.height;
+  if(!frameImage||frameImage.width!==w||frameImage.height!==h)frameImage=painter.createImageData(w,h);
+  const px=frameImage,rgba=px.data;rgba.fill(0);
   if(!zbuf||zbuf.length!==w*h)zbuf=new Float32Array(w*h);
   zbuf.fill(-1e3);
   const k=h/cam.h,ax=axes[0],ay=axes[1],az=axes[2];
@@ -2186,6 +2279,7 @@ function build(opts){
     zbuf[at]=z;rgba[4*at]=r;rgba[4*at+1]=q;rgba[4*at+2]=v;rgba[4*at+3]=255
    }
   }
+  if(Shift.dusk>0){const d=Shift.dusk;for(let i=0;i<rgba.length;i+=4)if(rgba[i+3]){rgba[i]+=8*d;rgba[i+1]*=1-.24*d;rgba[i+2]=rgba[i+2]*(1-.3*d)+17*d}}
   painter.putImageData(px,0,0);frameNo++;dirty=false
  }
 
@@ -2288,7 +2382,7 @@ function show(title,body,type){paws.cancel();
  $('note').classList.remove('show');dialog=type;$('modal').className=type;$('modal').innerHTML=round('close','close','ปิด')+`<h2 id="heading">${title}</h2>`+body;
  $('shade').hidden=false;$('modal').querySelector('button').focus({preventScroll:true})
 }
-function closeDialog(){if(dialog==='ironGame')save();Laundry.reset();if(dialog==='result'&&at()===lessons().length){if(practice){practice=fresh(practice.idx)}else state.work.phase=3;save();drawBoard()}dialog='';$('shade').hidden=true}
+function closeDialog(){if(dialog==='closing'&&Shift.night())return;if(dialog==='ironGame')save();Laundry.reset();if(dialog==='result'&&at()===lessons().length){if(practice){practice=fresh(practice.idx)}else state.work.phase=3;save();drawBoard()}dialog='';$('shade').hidden=true}
 function catalog(){
  if(!practice)practiceFrom=mode;
  show('เลือกผ้าที่อยากฝึก','<p>ฝึกได้ทุกแบบโดยไม่เสียเหรียญ งานลูกค้าจะเก็บไว้ให้</p><div class="catalog">'+garments.map((g,i)=>`<button data-do="try-${i}"><img src="${preview(g)}" alt=""><b>${g.name}</b><small>${recipe(g.id).length} ขั้น</small> ${stars(grade(state.best[g.id]))}</button>`).join('')+'</div>'+ (practice?btn('return','ออกจากโหมดฝึก','basket','green'):''),'library')
@@ -2508,7 +2602,7 @@ ico.music='<path d="M39 69V23L85 12V58M39 39L85 28" stroke="#744737" stroke-widt
 'use strict';
 const Journal=(()=>{
  Object.assign(state,{music:true,volume:44,hat:0,closet:[],paint:0,swatches:[],stamps:{},daily:0,bounties:0,...state});
- const day=()=>Math.floor(state.orders/3)+1,season=()=>Math.floor((day()-1)/7)%4,year=()=>Math.floor((day()-1)/28)+1;
+ const day=()=>state.shift?.number??(Math.floor(state.orders/3)+1),season=()=>Math.floor((day()-1)/7)%4,year=()=>Math.floor((day()-1)/28)+1;
  const seasonNames=['ใบไม้ผลิ','หน้าร้อน','ใบไม้ร่วง','หน้าหนาว'];
  const seasons=['ฤดูใบไม้ผลิ','ฤดูร้อน','ฤดูใบไม้ร่วง','ฤดูหนาว'];
  const condition=[
@@ -2535,7 +2629,7 @@ const Journal=(()=>{
  const available=()=>garments.filter(isOpen);
  function pick(){
   const list=available().filter(g=>g!==item()&&g!==garments[state.other?.idx]);
-  const unlock=list.find(g=>g.day===day()&&state.orders%3===0);
+  const unlock=list.find(g=>g.day===day()&&!state.stamps[g.id]);
   const weight=g=>state.stamps[g.id]?.count||0;
   const low=Math.min(...list.map(weight));
   const options=list.filter(g=>weight(g)===low);
@@ -2552,15 +2646,13 @@ const Journal=(()=>{
   const add=done?45:0;
   if(done)state.bounties++;
   const base=revenue(),xpText=Town.gain(25);
-  state.cash+=base+add;state.stars+=n;state.orders++;
-  if(state.orders%3===0)state.daily=0;
+  Shift.book('service',base);if(add)Shift.book('reward',add);state.stars+=n;state.orders++;state.shift.jobs++;
   const newHat=hats.find((h,i)=>i&&h[1]===state.orders);
-  const opened=garments.find(g=>g.day===day()&&state.orders%3===0);
   pick();
-  const news=state.orders===1?'ซ่อมร้านได้แล้ว':opened?'รับงาน'+opened.name+'ได้แล้ว':newHat?'ปลดล็อก '+newHat[0]:state.orders%3===0?'วันที่ '+day()+' · '+seasons[season()]:firstGold?'ตรา 3 ดาวดวงใหม่':'ส่งคืนเรียบร้อย';
+  const news=newHat?'ปลดล็อก '+newHat[0]:firstGold?'ตรา 3 ดาวดวงใหม่':'ส่งคืนเรียบร้อย';
   note(icon('coin')+' +'+base+(add?' • ภารกิจ +45':'')+'<br>'+news+xpText,3100)
  }
- const label=()=>'<b>วันที่ '+day()+'<span class="seasonTitle"> · '+seasonNames[season()]+'</span></b><span><em>'+roomNames[state.room]+' · </em>'+(state.opened?(state.orders%3)+'/3 งาน':'ปิดอยู่')+'</span>';
+ const label=()=>'<b>วันที่ '+day()+'<span class="seasonTitle"> · '+seasonNames[season()]+'</span></b><span>'+(state.opened?'ส่งแล้ว '+state.shift.jobs+' งาน':'ร้านปิด')+'</span>';
  const medals=()=>Object.values(state.stamps).filter(r=>r.best===3).length;
  function studio(){
   show('สีสันของร้าน','<p>ปลดล็อกด้วยตรา 3 ดาวของผ้าแต่ละแบบ<br>สะสมแล้ว '+medals()+' / 16 แบบ · มี '+state.cash+' เหรียญ</p><div class="hatList">'+looks.map(([t,k,price,wall,wood,rug],i)=>{
@@ -2572,7 +2664,7 @@ const Journal=(()=>{
   if(!looks[i]||medals()<looks[i][1]||state.room<2)return;
   if(i&&!state.swatches.includes(i)){
    if(state.cash<looks[i][2])return;
-   state.cash-=looks[i][2];state.swatches.push(i)
+   Shift.book('decor',-looks[i][2]);state.swatches.push(i)
   }
   state.paint=i;save();closeDialog();scene();roomUI();party();note(looks[i][0])
  }
@@ -2581,11 +2673,11 @@ const Journal=(()=>{
   let body='';
   if(page==='today'){
    body=`<div class="journalDay season${season()}"><h3>วันที่ ${day()} · ${seasons[season()]} ปีที่ ${year()}</h3>
-    <b>ส่งผ้าแล้ว ${state.orders%3} จาก 3 ชิ้นวันนี้</b>
+    <b>วันนี้ส่งคืนแล้ว ${state.shift.jobs} งาน</b>
     <div class="seasons">${seasonNames.map((s,i)=>'<span class="'+(season()===i?'selected':'')+'">'+s+'</span>').join('')}</div></div>
     <div class="jobGoal"><b>${text}</b><progress max="${goal}" value="${n}"></progress>
     <span>${n>=goal?'สำเร็จแล้ว · รับ 45 เหรียญแล้ว':n+' / '+goal+' · รางวัล 45 เหรียญ'}</span></div>
-    <p>ส่งครบ 3 ชิ้นจะขึ้นวันใหม่และเปลี่ยนภารกิจ<br>ฤดูกาลเปลี่ยนทุก 7 วัน เล่นต่อได้ทุกปี</p>
+    <p>เปิด 08:00–18:00 น. · แตะนาฬิกาเพื่อดูบัญชี<br>ฤดูกาลเปลี่ยนทุก 7 วัน เล่นต่อได้ทุกปี</p>
     <div class="records">ส่งแล้ว ${state.orders} งาน · สำเร็จ ${state.bounties} ภารกิจ · ${state.stars} ดาว</div>`;
   }else if(page==='album'){
    body='<p>สะสมตราด้วยการส่งงาน 3 ดาว · '+medals()+' / '+garments.length+' แบบ</p><div class="stampGrid">'+garments.map(g=>{
@@ -2604,7 +2696,7 @@ const Journal=(()=>{
   if(!hats[i]||state.orders<hats[i][1])return;
   if(i&&!state.closet.includes(i)){
    if(state.cash<hats[i][2])return;
-   state.cash-=hats[i][2];state.closet.push(i)
+   Shift.book('decor',-hats[i][2]);state.closet.push(i)
   }
   state.hat=i;save();closeDialog();scene();roomUI();beep([659,784,988]);note(hats[i][0])
  }
@@ -2619,12 +2711,13 @@ ico.journal='<rect x="16" y="14" width="68" height="76" rx="10" fill="#fb9975" s
 'use strict';
 // Cat movement in floor coordinates. Obstacles include paw clearance.
 const paws=(()=>{
- const blocks=[[-4.11,.115,-.177,2],[.647,4.94,-1.04,2],[ -4.91,-3.71,2.59,3.9],[3.66,4.92,2.25,3.9]];
- const stops={open:[.32,1.23,-1.56],accept:[-.73,2.74,-1.5],wash:[-3.35,-.86,Math.PI],collect:[-3.35,-.86,Math.PI],fold:[2.71,2.34,Math.PI],deliver:[-.73,2.74,-1.5]};
+ const blocks=[[-4.11,.115,-.177,2],[.647,4.94,-1.04,2],[ -4.91,-3.71,2.59,3.9]];
+ const stops={open:[-1.84,-.42,0],accept:[-1.84,-.42,0],wash:[-3.35,-.86,Math.PI],collect:[-3.35,-.86,Math.PI],fold:[2.71,2.34,Math.PI],deliver:[-.73,2.74,-1.5]};
  const cat={x:state.location?.[0]??2.55,z:state.location?.[1]??2.65,a:.52,stride:0,speed:0},keys=new Set();
  let route=[], target='',last=0,rest=0;
  function free(x,z){
   if(District.zone()!=='wash')return District.free(x,z);
+  if(z>3.37)return z<=5.43&&(z>=5.03&&x>=-1.84&&x<=6.85||x>=-1.86&&x<=-.38&&Math.hypot(x+2.06,z-2.77)>=1.04);
   if(x< -4.45||x>4.52||z< -1.105||z>3.37)return false;
   if(state.room>=2&&x>3.52&&z<0)return false;
   if(Town.counter()&&Math.hypot(x+2.06,z-2.77)<1.04)return false;
@@ -2635,7 +2728,7 @@ const paws=(()=>{
  function check(){if(!free(cat.x,cat.z)){cat.x=.36;cat.z=2.55}storePosition()}
  // Shortest paths around the counter, bench and visitor on a grid, then visibility smoothing.
  function path(x,z){
-  const size=.13,W=71,H=51,start=[cat.x,cat.z],point=i=>[(i%W)*size-4.45,Math.floor(i/W)*size-3.1];
+  const size=.13,W=89,H=68,start=[cat.x,cat.z],point=i=>[(i%W)*size-4.45,Math.floor(i/W)*size-3.1];
   function clear([x,z],[a,b]){
    const n=Math.max(1,Math.ceil(Math.hypot(x-a,z-b)/.045));
    for(let k=1;k<=n;k++)if(!free(x+(a-x)*k/n,z+(b-z)*k/n))return false;
@@ -2672,6 +2765,15 @@ const paws=(()=>{
  function go(act){
   const dest=District.stop(act)||stops[act];
   if(!dest||(!District.custom(act)&&act!==task()[0])||dialog||mode!=='shop')return;
+  if(act==='to:shop'&&District.zone()==='wash'){
+   // Follow the front steps before turning east on the near edge of the footpath.
+   cancel();check();
+   route=cat.z>=5.03?[]:cat.z>3.37?[]:path(-.59,3.22);
+   if(cat.z<=4.44)route.push([-1.22,4.44]);
+   if(cat.z<5.03)route.push([-1.22,5.18]);
+   route.push(dest.slice(0,2));target=act;camDirty=true;
+   document.body.classList.add('onway');return
+  }
   move(...dest.slice(0,2),act)
  }
  function tap(x,y,project){
@@ -2680,11 +2782,11 @@ const paws=(()=>{
   const [ox,oy]=project([0,.15,0]),[ix,iy]=project([1,.15,0]),[jx,jy]=project([0,.15,1]);
   const det=(ix-ox)*(jy-oy)-(jx-ox)*(iy-oy);
   let a=((x-ox)*(jy-oy)-(jx-ox)*(y-oy))/det,b=((ix-ox)*(y-oy)-(x-ox)*(iy-oy))/det;
-  if(Math.abs(a)<5.6&&Math.abs(b)<4.5)move(a,b)
+  if((Math.abs(a)<5.6&&Math.abs(b)<4.5||District.zone()==='wash'&&a>=-2&&a<7.3&&b>4&&b<7.2))move(a,b)
  }
  function tick(now){
   let dt=Math.min(.12,Math.max(0,(now-(last||now-16))/1000));last=now;
-  if(mode!=='shop'||dialog){if(target||keys.size||route.length)cancel();return false}
+  if(mode!=='shop'||dialog||busy){if(target||keys.size||route.length)cancel();return false}
   check();
   const k=c=>Number(keys.has(c)),u=k('d')-k('a'),v=k('s')-k('w');
   const beforeX=cat.x,beforeZ=cat.z;
@@ -2914,12 +3016,13 @@ const Town=(()=>{
   const info=(seed?flora:catalog)[i];if(!info)return;
   const inv=seed?d.seeds:d.stock;
   if(seed&&!d.garden||level()<info[1]||s.cash<info[2]||(!seed&&(!d.shop||stock()>=capacity()))||(seed&&(inv[i]||0)>=12))return;
-  s.cash-=info[2];inv[i]=(inv[i]||0)+1;if(!seed)request();
+  if(!Market.take(seed,i))return;
+  Shift.book(seed?'seeds':'supply',-info[2]);inv[i]=(inv[i]||0)+1;if(!seed)request();
   return (seed?info[0]:garments[info[0]].name)+' เข้าคลังแล้ว'
  }
  function sell(i){
   if(!d.shop||d.request!==i||!(d.stock[i]>0)||left(d.nextSale||0))return;
-  d.stock[i]--;d.sales++;s.cash+=catalog[i][3];d.nextSale=Date.now()+11000;
+  d.stock[i]--;d.sales++;Shift.book('clothes',catalog[i][3]);d.nextSale=Date.now()+11000;
   request();
   return 'ขายแล้ว +'+catalog[i][3]+' · กำไร '+(catalog[i][3]-catalog[i][2])+gain(12)
  }
@@ -2927,10 +3030,143 @@ const Town=(()=>{
  function expand(z){
   const price=prices[z]?.[d[z]];
   if(!price||s.cash<price||z==='shop'&&s.room<3)return;
-  s.cash-=price;d[z]++;party();
+  Shift.book('upgrade',-price);d[z]++;party();
   return zones[z]+' ระดับ '+d[z]
  }
  return {d,zones,level,levels,gain,flora,catalog,plots,plantStage,ripe,stock,capacity,seconds,time,left,bay,count,addBay,guest,waiting,bayText,hasSecond,counter,select,tick,request,harvest,plant,water,buy,sell,prices,expand}
+})();
+</script>
+<script>
+'use strict';
+const Shift=(()=>{
+ // One real second per shop minute. Offline time only advances the real-time systems.
+ const duration=600000;
+ const freshDay=number=>({number,ms:0,jobs:0,opening:state.cash,ledger:{},closed:false});
+ state.shift??={...freshDay(1+Math.floor(state.orders/3)),jobs:state.orders%3};
+ const categories={service:'ซัก รีด พับ และทิป',reward:'โบนัสภารกิจ',clothes:'ขายเสื้อผ้า',flowers:'ขายดอกไม้',supply:'ซื้อเสื้อผ้า',seeds:'ซื้อเมล็ด',upgrade:'ปรับปรุงร้านและสวน',decor:'ของตกแต่งและเครื่องแต่งตัว'};
+ let previous=performance.now(),savedAt=0,lastSky='',lastTime='',dusk=0;
+ const date=()=>state.shift.number;
+ const night=()=>state.shift.closed;
+ const minutes=()=>480+Math.floor(state.shift.ms/1000);
+ const time=()=>[Math.floor(minutes()/60),minutes()%60].map(n=>String(n).padStart(2,'0')).join(':');
+ const clock=()=>'<button data-do="accounts" id="dayClock" aria-label="เวลาและบัญชีวันนี้"><i></i><strong>'+time()+'</strong></button>';
+ function book(category,amount){
+  const l=state.shift.ledger;
+  l[category]=(l[category]||0)+amount;
+  state.cash+=amount
+ }
+ const money=n=>n.toLocaleString('en-US');
+ function report(){
+  const d=state.shift,closed=night(),rows=Object.entries(d.ledger);
+  const sum=values=>values.reduce((a,[k,n])=>a+n,0);
+  const earned=sum(rows.filter(([,n])=>n>0)),spent=-sum(rows.filter(([,n])=>n<0)),net=earned-spent;
+  const carry=[state.work,state.other].filter(j=>j?.phase>0).length;
+  const lines=rows.filter(([,n])=>n).map(([k,n])=>'<div><span>'+categories[k]+'</span><b class="'+(n>0?'credit':'debit')+'">'+(n>0?'+':'')+money(n)+'</b></div>').join('');
+  const head='<div class="receiptHead">FOLD &amp; FOAM　·　<span id="receiptTime">'+time()+'</span></div>';
+  const totals='<div class="totals"><span>รายรับ<b class="credit">+'+money(earned)+'</b></span><span>รายจ่าย<b class="debit">−'+money(spent)+'</b></span></div>';
+  const ledger='<section class="ledger">'+lines+'<div class="net"><b>สุทธิวันนี้</b><b class="'+(net>=0?'credit':'debit')+'">'+(net>0?'+':'')+money(net)+'</b></div><div><span>ยอดต้นวัน</span><b>'+money(d.opening)+'</b></div><div><span>เงินคงเหลือ</span><b>'+money(state.cash)+'</b></div></section>';
+  const tally='<p>ส่งคืนแล้ว '+d.jobs+' งาน'+(carry?' · '+(closed?'เก็บไว้ทำพรุ่งนี้ ':'กำลังทำ ')+carry+' งาน':'')+'</p>';
+  const controls=closed?btn('tomorrow','เริ่มวันที่ '+(d.number+1)+' · 08:00','shop','green'):'<small>ร้านปิด 18:00 น. · งานที่รับไว้ทำต่อได้วันถัดไป</small><footer>'+btn('close','กลับไปเล่น','play','green')+'</footer>';
+  show((closed?'สรุปปิดร้าน':'บัญชีวันนี้')+' · วันที่ '+d.number,head+totals+ledger+tally+controls,closed?'closing':'accounts');
+  if(closed){$('modal').querySelector('[data-do=close]').remove();$('modal').querySelector('[data-do=tomorrow]').focus({preventScroll:true})}
+ }
+ function closeDay(){
+  if(busy||drag||practice||mode==='menu')return;
+  if(dialog&&dialog!=='closing')closeDialog();
+  if(mode==='table')setMode('shop');
+  paws.cancel();orbit=null;state.opened=false;state.shift.closed=true;
+  // An unaccepted quote expires. The laundry and press queues are left intact.
+  for(const j of [state.work,state.other])if(j?.phase===0)delete j.service;
+  save();scene();roomUI();sky();beep([659,523,392],.18);report()
+ }
+ function tomorrow(){
+  if(!night()||dialog!=='closing')return;
+  state.shift=freshDay(date()+1);state.daily=0;state.opened=true;
+  closeDialog();previous=performance.now();lastTime='';
+  if(Town.d.zone!=='wash')District.visit('wash');
+  else{entry=previous;District.refresh()}
+  sky();const g=garments.find(g=>g.day===date());
+  note('อรุณสวัสดิ์ · วันที่ '+date()+(g?' · ปลดล็อก'+g.name:''),2500);
+  beep([523,659,784,1046],.11)
+ }
+ const palette=[
+  [480,[119,195,222],[255,235,192],[255,206,148]],
+  [680,[82,181,228],[165,224,238],[255,245,196]],
+  [860,[98,181,231],[200,231,239],[255,236,175]],
+  [952,[110,147,211],[255,187,151],[255,218,126]],
+  [1015,[116,99,184],[255,134,132],[255,190,83]],
+  [1060,[83,76,156],[225,104,147],[255,161,84]],
+  [1080,[59,54,125],[173,84,153],[255,132,82]]
+ ];
+ function sky(){
+  const t=mode==='menu'?600:480+state.shift.ms/1000,mark=mode+Math.floor(t*3)+'-'+innerWidth;
+  if(mark===lastSky)return;lastSky=mark;
+  const i=palette.findIndex((p,i)=>i>0&&p[0]>=t),a=palette[i-1],b=palette[i],f=(t-a[0])/(b[0]-a[0]);
+  const mix=k=>'rgb('+a[k].map((v,j)=>Math.round(v+(b[k][j]-v)*f)).join(',')+')';
+  const style=$('village').style;
+  dusk=clamp((t-863)/217);dusk=dusk*dusk*(3-2*dusk);
+  style.setProperty('--zenith',mix(1));style.setProperty('--rose',mix(2));style.setProperty('--gold',mix(3));
+  style.setProperty('--sundown',dusk.toFixed(4));
+  const mobile=innerWidth/innerHeight<.91;
+  style.setProperty('--sunX',(mobile?78-9*dusk:24+10*dusk)+'%');
+  style.setProperty('--sunY',(mobile?-7+30*dusk:-12+34*dusk)+'%')
+ }
+ function tick(now){
+  const delta=Math.max(0,now-previous);previous=now;
+  const d=state.shift;
+  if(mode!=='menu'&&state.opened&&!practice&&!document.hidden&&!d.closed){
+   d.ms=Math.min(duration,d.ms+delta);
+   if(d.ms>=duration-30000&&d.ms<duration-4000&&!d.warned&&!busy&&!dialog&&!drag){
+    d.warned=true;
+    note('ใกล้ปิดร้าน 18:00 น. · งานค้างทำต่อพรุ่งนี้ได้',3800);
+    beep([659,523],.12)
+   }
+   if(now-savedAt>5000){save();savedAt=now}
+  }
+  if(d.ms>=duration&&!d.closed){closeDay();return}
+  if(d.closed&&mode==='shop'&&dialog!=='closing'){report();return}
+  if(mode==='shop'&&lastTime!==time()){
+   const el=document.querySelector('#dayClock strong');
+   if(el)el.textContent=time();if(dialog==='accounts')$('receiptTime').textContent=time();lastTime=time()
+  }
+  sky()
+ }
+ document.addEventListener('visibilitychange',()=>{previous=performance.now();if(document.hidden)save()});
+ window.addEventListener('pagehide',save);
+ return {date,night,clock,tick,book,report,tomorrow,sky,get dusk(){return dusk}}
+})();
+const Market=(()=>{
+ const d=state.town;
+ const period=60000;
+ let tab='seed',lastSecond=0;
+ function restock(){
+  const now=Date.now();
+  if(d.market&&now<d.market.next)return false;
+  const roll=list=>{
+   const qty=list.map(()=>Math.random()<.29?0:1+Math.floor(Math.random()*5));
+   const open=qty.map((_,i)=>i).filter(i=>list[i][1]<=Town.level());
+   if(open.length>1&&!open.some(i=>qty[i]))qty[open[Math.floor(Math.random()*open.length)]]=2;
+   return qty
+  };
+  d.market={seed:roll(Town.flora),cloth:roll(Town.catalog),next:d.market?now+period-(now-d.market.next)%period:now+period};
+  save();return true
+ }
+ function stock(seed,i){restock();return d.market[seed?'seed':'cloth'][i]||0}
+ function take(seed,i){
+  if(!stock(seed,i))return false;
+  d.market[seed?'seed':'cloth'][i]--;return true
+ }
+ function header(section){
+  tab=section;restock();
+  return '<div class="marketClock">ตลาดเติมของทุก 1 นาที <b id="marketCount">'+Town.time(d.market.next)+'</b></div>'
+ }
+ function tick(){
+  if(dialog!=='computer'){if(d.market&&Date.now()>=d.market.next)restock();return}
+  if(restock()){Desk.open(tab);note('ของรอบใหม่มาถึงแล้ว',1400)}
+  const n=Town.time(d.market.next);
+  if(n!==lastSecond&&$('marketCount')){$('marketCount').textContent=n;lastSecond=n}
+ }
+ return {header,tick,stock,take}
 })();
 </script>
 <script>
@@ -2958,16 +3194,17 @@ const Desk=(()=>{
  function build(){const msg=T.expand(d.zone);if(msg)tend(msg)}
  const flower=(c,i)=>svg(range(7,j=>'<ellipse cx="50" cy="25" rx="'+(i===2?10:14)+'" ry="21" fill="'+c+'" stroke-width="3" transform="rotate('+j*360/7+' 50 50)"/>')+'<circle cx="50" cy="50" r="18" stroke-width="4" fill="'+(i===2?'#82412a':'#ffcf56')+'"/>','0 0 100 100','bloom');
  function open(tab='seed'){
+  const timer=Market.header(tab);
   const seed=tab==='seed',inv=seed?d.seeds:d.stock,list=seed?T.flora:T.catalog;
   const pane=$('modal'),sy=dialog==='computer'?pane.scrollTop:0;
   const cards=list.map(([id,lv,cost,sell,secs,col],i)=>{
-   const locked=seed&&!d.garden||T.level()<lv,full=seed?inv[i]>=12:T.stock()>=T.capacity();
+   const left=Market.stock(seed,i),locked=seed&&!d.garden||T.level()<lv,full=seed?inv[i]>=12:T.stock()>=T.capacity();
    const picture=seed?flower(col,i):'<img src="'+preview(garments[id])+'">';
-   return `<div class="product ${locked?'locked':''}">${picture}<div><b>${seed?id:garments[id].name}</b>
+   return `<div class="product ${locked||!left?'locked':''}">${picture}<div><b>${seed?id:garments[id].name}</b>
    <small>ขาย ${sell} · กำไร ${sell-cost}${seed?' · '+secs+' วิ':''}</small>
-   <small>มี ${inv[i]||0} ${seed?'เมล็ด':'ชิ้น'}</small></div>${btn(tab+'-'+i,seed&&!d.garden?'รอฟื้นฟู':locked?'Lv.'+lv:!seed&&!d.shop?'รอเปิด':full?'เต็ม':cost,locked||full?'':'coin','small green',locked||full||state.cash<cost)}</div>`
+   <small>มี ${inv[i]||0} ${seed?'เมล็ด':'ชิ้น'} · ${left?'ตลาดเหลือ '+left:'ขาดตลาด'}</small></div>${btn(tab+'-'+i,seed&&!d.garden?'รอฟื้นฟู':locked?'Lv.'+lv:!seed&&!d.shop?'รอเปิด':!left?'หมด':full?'เต็ม':cost,locked||full||!left?'':'coin','small green',locked||full||!left||state.cash<cost)}</div>`
   }).join('');
-  show('เหมียวมาร์เก็ต',tally()+'<div class="programs shopTabs">'+btn('page-seed','เมล็ดดอกไม้','garden',seed?'green':'')+btn('page-cloth','เสื้อผ้าขายส่ง','shirt',seed?'':'green')+'</div><p>'+(seed&&!d.garden?'ฟื้นฟูสวนก่อน จึงจะสั่งเมล็ดได้':seed?'สั่งครั้งละ 1 เมล็ด · เก็บได้ชนิดละ 12 เมล็ด':d.shop?'คลังเสื้อผ้า '+T.stock()+' / '+T.capacity()+' ชิ้น · แตะราคาเพื่อซื้อ':'เปิดร้านเสื้อผ้าข้างบ้านก่อนสั่งสต็อก')+'</p><div class="products">'+cards+'</div><footer>'+btn(seed?'go-garden':'go-shop',seed?'ไปสวน':'ไปร้านเสื้อ',seed?'garden':'rack')+btn('close','เสร็จแล้ว','check','green')+'</footer>','computer');
+  show('เหมียวมาร์เก็ต',tally()+timer+'<div class="programs shopTabs">'+btn('page-seed','เมล็ดดอกไม้','garden',seed?'green':'')+btn('page-cloth','เสื้อผ้าขายส่ง','shirt',seed?'':'green')+'</div><p>'+(seed&&!d.garden?'ฟื้นฟูสวนก่อน จึงจะสั่งเมล็ดได้':seed?'สั่งครั้งละ 1 เมล็ด · เก็บได้ชนิดละ 12 เมล็ด':d.shop?'คลังเสื้อผ้า '+T.stock()+' / '+T.capacity()+' ชิ้น · แตะราคาเพื่อซื้อ':'เปิดร้านเสื้อผ้าข้างบ้านก่อนสั่งสต็อก')+'</p><div class="products">'+cards+'</div><footer>'+btn(seed?'go-garden':'go-shop',seed?'ไปสวน':'ไปร้านเสื้อ',seed?'garden':'rack')+btn('close','เสร็จแล้ว','check','green')+'</footer>','computer');
   pane.scrollTop=sy
  }
  function buy(tab,i){
@@ -3108,7 +3345,7 @@ const Press=(()=>{
   const t=types[j.idx],pay=t.pay+(j.pct===100?8:0);
   d.presses++;party();
   const xp=T.gain(10+Math.min(t.lv,8)*2);
-  if(d.iron){state.cash+=pay;d.iron=null;Desk.tend('ส่งงานรีด +'+pay+xp);return}
+  if(d.iron){Shift.book('service',pay);d.iron=null;Desk.tend('ส่งงานรีด +'+pay+xp);return}
   const w=state.work;w.phase=2;w.pressed=true;w.collected=true;w.pressBonus=j.pct===100?8:0;
   delete w.press;closeDialog();District.refresh();
   show('รีดเสร็จแล้ว','<div class="townHero"><img src="'+preview(garments[w.idx])+'"><b>'+Orders.name(w)+' · เรียบ '+j.pct+'%</b>ค่ารีด '+pay+' เหรียญ'+xp+'</div><p>รวมค่ารีดไว้ในใบงานแล้ว รับเงินตอนส่งผ้าคืน</p>'+btn('go-wash','กลับไปพับผ้า','shirt','green'),'town')
@@ -3178,6 +3415,48 @@ const Orders=(()=>{
  }
  return {prepare,ticket,take,collect,fee,total,title,name,progress,queue,desk}
 })();
+const Thanks=(()=>{
+ const variants=[
+  [],
+  [['😅','รอบหน้าขอเนี๊ยบอีกนิดนะ','tilt'],['🤔','ขอเช็กรอยพับนิดนึง','look']],
+  [['😊','ขอบคุณนะเหมียว','nod'],['🙂','เรียบร้อยดีจัง','wave']],
+  [['😍','พับสวยมากเลย!','hop'],['🥰','ประทับใจที่สุด!','cheer'],['🤩','เนี้ยบทุกมุมเลย!','dance']]
+ ];
+ let live=null;
+ function play(){
+  const n=Math.max(1,grade(score())),list=variants[n];
+  const [face,line,pose]=list[Math.floor(Math.random()*list.length)];
+  live={pose,start:performance.now(),n};busy=true;arrival=0;
+  const bubble=$('reaction');bubble.innerHTML='<em>'+face+'</em> '+line;
+  bubble.hidden=false;$('game').classList.add('reacting');
+  Journal.income();save();wallet();
+  beep(n===3?[660,784,988,1318]:n===2?[587,740,880]:[523,494],.098);
+  if(n===3)party();
+  setTimeout(()=>{
+   live=null;busy=false;bubble.hidden=true;$('game').classList.remove('reacting');
+   scene();roomUI()
+  },1880)
+ }
+ function pose(now){
+  if(!live)return null;
+  const t=clamp((now-live.start)/1740),p=live.pose;
+  const pulse=Math.sin(Math.PI*t),beat=Math.sin(Math.PI*t*5)*pulse;
+  const arm=p==='wave'?1.55*pulse+.24*beat:p==='cheer'?1.94*pulse+.34*beat:p==='hop'||p==='dance'?1.15*pulse+.52*beat:0;
+  return {
+   arms:arm,one:p==='wave',lift:p==='hop'?.32*Math.abs(beat):p==='dance'?.11*Math.abs(beat):0,
+   lean:p==='tilt'?-.23*pulse:p==='dance'?beat*.19:p==='wave'?.1*pulse:0,
+   bow:p==='nod'?.32*Math.abs(beat):p==='look'?.36*pulse:0,turn:p==='look'?.18*beat:0,
+   gift:clamp(t*4)
+  }
+ }
+ function point(project){
+  const [x,y]=project([-1.867,2.94,2.749]);
+  $('reaction').style.left=clamp(x,108,innerWidth-108)+'px';
+  $('reaction').style.top=clamp(y,110,innerHeight*.8)+'px'
+ }
+ return {play,pose,point,get active(){return !!live}}
+})();
+
 </script>
 <script>
 'use strict';
@@ -3249,7 +3528,7 @@ const Garden=(()=>{
  }
  function sell(){
   const sum=value();if(dialog!=='town'||d.zone!=='garden'||!sum)return;
-  const n=count(d.crate);state.cash+=sum;d.crate={};party();Desk.tend('ขายดอกไม้ '+n+' ช่อ · +'+sum+' เหรียญ')
+  const n=count(d.crate);Shift.book('flowers',sum);d.crate={};party();Desk.tend('ขายดอกไม้ '+n+' ช่อ · +'+sum+' เหรียญ')
  }
  return {count,play,stall,pack,sell}
 })();
@@ -3266,13 +3545,13 @@ Object.assign(ico,{
 const District=(()=>{
  const T=Town,d=T.d;
  const names={wash:['ร้านซัก','wash'],garden:['สวน','garden'],shop:['ร้านเสื้อ','rack'],iron:['รีดผ้า','iron'],pc:['คอมฯ','pc']};
- const portals={garden:[-4.32,1.78,-1.57],shop:[3.48,3.12,1.99],pc:[.34,-.87,2.55],iron:[.37,.61,1.57]};
+ const portals={garden:[-4.32,1.78,-1.57],shop:[6.65,5.18,1.57],pc:[.34,-.87,2.55],iron:[.37,.61,1.57]};
  const returns={garden:[.04,3.07,0],shop:[.04,3.07,0],iron:[.04,3.07,0]};
  const sceneTargets={flowerbox:[-1.04,3.21,-1.97],counter:[-.68,2.37,-1.62],pressdesk:[1.89,2.41,3.14],restore:[.07,1.29,3.14]};
  const custom=a=>a.startsWith('to:')||a.startsWith('bed')||!!sceneTargets[a];
  const zone=()=>d.zone;
- let doorStart=0,doorSign=1;
- function door(now){return doorStart?doorSign*Math.sin(clamp((now-doorStart)/480)*Math.PI/2):0}
+ let doorStart=0;
+ function door(now){return doorStart?Math.sin(clamp((now-doorStart)/480)*Math.PI/2):0}
  let gardenState='',saleWait=false,bed=0,oldPane='',lastRoom='';
  function stop(a){
   if(a.startsWith('to:'))return zone()==='wash'?portals[a.slice(3)]:returns[zone()];
@@ -3292,7 +3571,7 @@ const District=(()=>{
   if(!T.zones[z]||z==='shop'&&state.room<3)return;
   const from=zone();
   paws.cancel();d.zone=z;
-  let loc=z==='wash'&&portals[from]?portals[from]:[0,2.69,.47];
+  let loc=z==='wash'&&from==='shop'?[-.59,3.21,0]:z==='wash'&&portals[from]?portals[from]:[0,2.69,.47];
   Object.assign(paws.cat,{x:loc[0],z:loc[1],a:.51,speed:0});
   zoom=1;entry=performance.now();arrival=0;
   scene();roomUI();save();beep([392,523,659],.074);
@@ -3302,6 +3581,7 @@ const District=(()=>{
   if(dialog)closeDialog();
   if(z===zone())return;
   if(z==='shop'&&state.room<3){show('พื้นที่ข้างร้าน',`<div class="townHero">${icon('rack')}<b>ร้านเสื้อผ้า</b>ปรับปรุงร้านซักผ้าให้ถึงระดับ 4 เพื่อเปิดพื้นที่ด้านขวา<br>ตอนนี้อยู่ระดับ ${state.room+1}</div>`+btn('renovate','ปรับปรุงร้าน','paint','green'),'town');return}
+  if(z==='shop'&&zone()!=='wash')visit('wash');
   if(z==='pc'){
    oldPane=zone()==='shop'?'cloth':zone()==='garden'?'seed':oldPane;
    if(zone()!=='wash')visit('wash')
@@ -3312,8 +3592,7 @@ const District=(()=>{
   if(a.startsWith('to:')){
    const z=a.slice(3);
    if(z==='pc'){Desk.open(oldPane||(!d.shop?'seed':'cloth'));return}
-   if((z==='garden'||z==='shop')&&zone()==='wash'){
-    doorSign=z==='shop'?-1:1;
+   if(z==='garden'&&zone()==='wash'){
     busy=true;doorStart=performance.now();beep([440,554],.055);
     setTimeout(()=>{doorStart=0;busy=false;visit(z)},540);return
    }
@@ -3349,6 +3628,7 @@ const District=(()=>{
   });
   $('travel').innerHTML=['wash','garden','shop','iron','pc'].filter(z=>z!==zone()).map(z=>btn('go-'+z,names[z][0],names[z][1],'go '+(z==='shop'&&state.room<3?'gated':'')+(z==='iron'&&Orders.queue().length||z==='garden'&&T.ripe()?' available':''))).join('');
   $('status').innerHTML='<button class="lv" data-do="level" aria-label="เลเวลผู้เล่น"><strong>Lv.'+T.level()+'</strong><i style="--xp:'+progress()+'%"></i></button><div>'+(zone()==='wash'?Journal.label():'<b>'+T.zones[zone()]+'</b><span>วันที่ '+Journal.day()+' · '+(zone()==='iron'?d.presses+' ชิ้น':d[zone()]?'ระดับ '+d[zone()]:'ยังไม่เปิด')+'</span>')+'</div>';
+  $('status').insertAdjacentHTML('beforeend',Shift.clock());
   $('village').dataset.zone=zone();
   if(zone()!=='wash'){
    $('actions').innerHTML=btn('go-wash','กลับร้าน','wash','shortcut')+(zone()==='iron'?btn('level','เลเวล','star','shortcut'):btn('expand','ปรับปรุง','paint','shortcut'));
@@ -3383,7 +3663,8 @@ const District=(()=>{
     T.select(1-state.bay);paws.go(windowTask());return true
    }
    if(near([-4.8,1.79,1.77],1.07)){go('garden');return true}
-   if(near([4.62,1.72,2.84],1.38)){go('shop');return true}
+   if(near([6.63,.84,4.51],.84)){go('shop');return true}
+   if(state.opened&&state.work.phase===0&&near([-1.84,1.23,.8],1.15)){paws.go('accept');return true}
    if(near([1.08,2.05,-2.88],1)){go('pc');return true}
    if(near([.98,1.74,.37],.55)){go('iron');return true}
    for(let i=0;i<T.count();i++)if(near([i?-1.174:-3.35,1.28,-1.19],.88)){
@@ -3404,7 +3685,7 @@ const District=(()=>{
   if(zone()!=='wash')return false;
   const {x,z}=paws.cat;
   if(x< -4.34&&Math.abs(z-1.77)<.53){go('garden');return true}
-  if(x>3.54&&Math.abs(z-2.9)<.48&&state.room===3){go('shop');return true}
+  if(x>6.31&&z>5&&state.room===3){go('shop');return true}
   return false
  }
  function handle(a,v){
@@ -3438,7 +3719,7 @@ const windowTask=()=>task()[0];
 <script>
 'use strict';
 // Shared scene palette and mesh primitives, in the laundry's floor coordinates.
-function makeRooms({portal,box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd}){
+function makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd}){
  const T=Town,d=T.d,rose='#cc6773',birch='#f0b774',oak='#9c5943',plum='#844b61',sage='#59947e',navy='#436381',brass='#c4773c';
  const pair=[-1,1],pi=Math.PI,cos=Math.cos,sin=Math.sin;
  function island(bg){
@@ -3480,7 +3761,6 @@ function makeRooms({portal,box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,to
   cyl(2.42,2.295,-2.98,.423,.531,honey,14,.214);cyl(2.42,2.04,-2.98,.426,.044,cream);
   ball(2.42,2,-2.98,.139,.102,.139,'#ffffdb');
   cyl(2.76,1.369,-2.56,.14,.35,pink);cyl(2.76,1.547,-2.56,.109,.01,dark);
-  portal();
   miniIron(1.328,1.58,.17,.76)
  }
  function miniIron(x,y,z,s){
@@ -3750,10 +4030,13 @@ function camera(){
   let a=.493+.026*Math.sin((performance.now()-shownAt)*.00034);
   return {a,e:.367,t:[0,2.46,0],x:small?.5:Math.min(.682,.5+aspect*.121),y:small?.528:.506,h:small?Math.max(17.7,11.07/aspect):Math.max(9.98,17.39/aspect)}
  }
- const extra=Math.max(0,1-(performance.now()-entry)/760);
- return {a:rotation+.115*extra**2,e:pitch+.065*extra,t:District.zone()==='wash'?[0,1.62,.48]:[0,1.92,0],x:.5,y:small?.491:.493,h:Math.max(District.zone()==='wash'?13.82:12.56,14.59/aspect)/(zoom*(1-.13*extra*extra))}
+ const extra=Shift.night()?0:Math.max(0,1-(performance.now()-entry)/760);
+ const out=District.zone()==='wash'&&!Shift.night()?clamp((paws.cat.z-3.39)/1.76):0;
+ const dusk=Shift.dusk;
+ const vista=dusk*(1-out)*(small?.36:1);
+ return {a:rotation+.115*extra**2,e:Math.max(.28,pitch+.065*extra-.24*vista),t:District.zone()==='wash'?[out*paws.cat.x*.79,1.62-out*.61,.48+out*3.66]:[0,1.92,0],x:.5,y:(small?.491:.493)+.104*vista,h:Math.max(District.zone()==='wash'?13.82:12.56,14.59/aspect)*(1+.07*vista)/(zoom*(1-.13*extra*extra))}
 }
-const taskPoints=[[-1.89,2.69,2.65],[-3.36,3.37,-2.21],[2.54,2.495,.538],[-1.86,2.69,2.65]];
+const taskPoints=[[-1.86,2.48,.89],[-3.36,3.37,-2.21],[2.54,2.495,.538],[-1.86,2.69,2.65]];
 function task(){
  if(District.zone()!=='wash')return District.task();
  const machine=[state.bay?-1.174:-3.35,3.32,-2.2];
@@ -3796,6 +4079,8 @@ function exitPractice(){
  if(practiceFrom==='menu')menu();else if(practiceFrom==='table'&&state.work.phase===2)drawBoard();else enterShop()
 }
 function shopAction(act,val,arrived=false){
+ if(act==='tomorrow'){Shift.tomorrow();return true}
+ if(act==='accounts'){Shift.report();return true}
  if(District.handle(act,val))return true;
  if(District.custom(act)){paws.go(act);return true}
  if(!arrived&&['open','accept','wash','collect','fold','deliver'].includes(act)){paws.go(act);return true}
@@ -3819,7 +4104,7 @@ function shopAction(act,val,arrived=false){
   case 'buy':{
    const price=upgrades()[+val][3];
    if(!price||price>state.cash)return true;
-   state.cash-=price;
+   Shift.book('upgrade',-price);
    if(val==='0'){state.room++;state.tier=Math.min(state.room,2)}
    if(val==='1'){state.machine++;Town.addBay()}
    if(val==='2')state.wrap=true;
@@ -3834,28 +4119,29 @@ function shopAction(act,val,arrived=false){
   case 'fold':state.work.collected=true;state.work.atTable=true;save();drawBoard();break;
   case 'deliver':{
     if(state.work.phase!==3||practice)return true;
-    Journal.income();beep([660,784,988,1318]);party();arrival=performance.now();
-    break
+    Thanks.play();return true
   }
   default:return false
  }
- if(['collect','deliver','open','buy'].includes(act)){save();scene();roomUI()}
+ if(['collect','open','buy'].includes(act)){save();scene();roomUI()}
  return true
 }
 function frameLoop(now){
  requestAnimationFrame(frameLoop);
+ Shift.tick(now);
  Laundry.tick(now);
- if(now-lastUi>90){washTick();lastUi=now}
+ if(now-lastUi>90&&!Thanks.active){washTick();Market.tick();lastUi=now}
  if(mode==='table'||document.hidden)return;
- const entering=arrival&&mode==='shop'?clamp(1-(now-arrival)/2100):0;
+ const entering=arrival&&mode==='shop'&&!Thanks.active?clamp(1-(now-arrival)/2100):0;
  const walking=paws.tick(now);if(mode==='table')return;
- const opening=District.door(now),changing=opening||walking||!!orbit||entering||now-entry<850;
- const wait=District.zone()==='wash'&&(Town.waiting(state.work)||Town.waiting(state.other));
+ const opening=District.door(now),changing=Thanks.active||opening||walking||!!orbit||entering||now-entry<850;
+ const street=mode==='shop'&&District.zone()==='wash';
  if(!camDirty&&dialog)return;
- if(!camDirty&&now-lastTick<(Studio.info.webgl?(changing?15:wait?44:82):(changing?52:mode==='shop'&&District.zone()==='wash'?132:1000)))return;
+ if(!camDirty&&now-lastTick<(Studio.info.webgl?(changing?15:street?32:82):(changing?52:mode==='shop'&&District.zone()==='wash'?132:1000)))return;
  const cam=camera();lastTick=now;camDirty=false;
- projector=Studio.render(cam,now/1000,entering,wait?1:0,opening);
+ projector=Studio.render(cam,now/1000,entering,street&&(Town.waiting(state.work)||Town.waiting(state.other))?1:0,opening);
  if(mode==='shop'){
+  if(Thanks.active){Thanks.point(projector);return}
   paws.marker(projector);const t=task(),[x,y]=projector(t[5]);let el=$('spot');
   el.style.left=clamp(x,76,innerWidth-76)+'px';el.style.top=clamp(y,innerHeight<550?110:137,innerHeight*.758)+'px'
  }

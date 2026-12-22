@@ -91,7 +91,7 @@ const Press=(()=>{
   const t=types[j.idx],pay=t.pay+(j.pct===100?8:0);
   d.presses++;party();
   const xp=T.gain(10+Math.min(t.lv,8)*2);
-  if(d.iron){state.cash+=pay;d.iron=null;Desk.tend('ส่งงานรีด +'+pay+xp);return}
+  if(d.iron){Shift.book('service',pay);d.iron=null;Desk.tend('ส่งงานรีด +'+pay+xp);return}
   const w=state.work;w.phase=2;w.pressed=true;w.collected=true;w.pressBonus=j.pct===100?8:0;
   delete w.press;closeDialog();District.refresh();
   show('รีดเสร็จแล้ว','<div class="townHero"><img src="'+preview(garments[w.idx])+'"><b>'+Orders.name(w)+' · เรียบ '+j.pct+'%</b>ค่ารีด '+pay+' เหรียญ'+xp+'</div><p>รวมค่ารีดไว้ในใบงานแล้ว รับเงินตอนส่งผ้าคืน</p>'+btn('go-wash','กลับไปพับผ้า','shirt','green'),'town')

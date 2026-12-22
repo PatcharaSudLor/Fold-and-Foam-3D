@@ -22,16 +22,17 @@ const Desk=(()=>{
  function build(){const msg=T.expand(d.zone);if(msg)tend(msg)}
  const flower=(c,i)=>svg(range(7,j=>'<ellipse cx="50" cy="25" rx="'+(i===2?10:14)+'" ry="21" fill="'+c+'" stroke-width="3" transform="rotate('+j*360/7+' 50 50)"/>')+'<circle cx="50" cy="50" r="18" stroke-width="4" fill="'+(i===2?'#82412a':'#ffcf56')+'"/>','0 0 100 100','bloom');
  function open(tab='seed'){
+  const timer=Market.header(tab);
   const seed=tab==='seed',inv=seed?d.seeds:d.stock,list=seed?T.flora:T.catalog;
   const pane=$('modal'),sy=dialog==='computer'?pane.scrollTop:0;
   const cards=list.map(([id,lv,cost,sell,secs,col],i)=>{
-   const locked=seed&&!d.garden||T.level()<lv,full=seed?inv[i]>=12:T.stock()>=T.capacity();
+   const left=Market.stock(seed,i),locked=seed&&!d.garden||T.level()<lv,full=seed?inv[i]>=12:T.stock()>=T.capacity();
    const picture=seed?flower(col,i):'<img src="'+preview(garments[id])+'">';
-   return `<div class="product ${locked?'locked':''}">${picture}<div><b>${seed?id:garments[id].name}</b>
+   return `<div class="product ${locked||!left?'locked':''}">${picture}<div><b>${seed?id:garments[id].name}</b>
    <small>ขาย ${sell} · กำไร ${sell-cost}${seed?' · '+secs+' วิ':''}</small>
-   <small>มี ${inv[i]||0} ${seed?'เมล็ด':'ชิ้น'}</small></div>${btn(tab+'-'+i,seed&&!d.garden?'รอฟื้นฟู':locked?'Lv.'+lv:!seed&&!d.shop?'รอเปิด':full?'เต็ม':cost,locked||full?'':'coin','small green',locked||full||state.cash<cost)}</div>`
+   <small>มี ${inv[i]||0} ${seed?'เมล็ด':'ชิ้น'} · ${left?'ตลาดเหลือ '+left:'ขาดตลาด'}</small></div>${btn(tab+'-'+i,seed&&!d.garden?'รอฟื้นฟู':locked?'Lv.'+lv:!seed&&!d.shop?'รอเปิด':!left?'หมด':full?'เต็ม':cost,locked||full||!left?'':'coin','small green',locked||full||!left||state.cash<cost)}</div>`
   }).join('');
-  show('เหมียวมาร์เก็ต',tally()+'<div class="programs shopTabs">'+btn('page-seed','เมล็ดดอกไม้','garden',seed?'green':'')+btn('page-cloth','เสื้อผ้าขายส่ง','shirt',seed?'':'green')+'</div><p>'+(seed&&!d.garden?'ฟื้นฟูสวนก่อน จึงจะสั่งเมล็ดได้':seed?'สั่งครั้งละ 1 เมล็ด · เก็บได้ชนิดละ 12 เมล็ด':d.shop?'คลังเสื้อผ้า '+T.stock()+' / '+T.capacity()+' ชิ้น · แตะราคาเพื่อซื้อ':'เปิดร้านเสื้อผ้าข้างบ้านก่อนสั่งสต็อก')+'</p><div class="products">'+cards+'</div><footer>'+btn(seed?'go-garden':'go-shop',seed?'ไปสวน':'ไปร้านเสื้อ',seed?'garden':'rack')+btn('close','เสร็จแล้ว','check','green')+'</footer>','computer');
+  show('เหมียวมาร์เก็ต',tally()+timer+'<div class="programs shopTabs">'+btn('page-seed','เมล็ดดอกไม้','garden',seed?'green':'')+btn('page-cloth','เสื้อผ้าขายส่ง','shirt',seed?'':'green')+'</div><p>'+(seed&&!d.garden?'ฟื้นฟูสวนก่อน จึงจะสั่งเมล็ดได้':seed?'สั่งครั้งละ 1 เมล็ด · เก็บได้ชนิดละ 12 เมล็ด':d.shop?'คลังเสื้อผ้า '+T.stock()+' / '+T.capacity()+' ชิ้น · แตะราคาเพื่อซื้อ':'เปิดร้านเสื้อผ้าข้างบ้านก่อนสั่งสต็อก')+'</p><div class="products">'+cards+'</div><footer>'+btn(seed?'go-garden':'go-shop',seed?'ไปสวน':'ไปร้านเสื้อ',seed?'garden':'rack')+btn('close','เสร็จแล้ว','check','green')+'</footer>','computer');
   pane.scrollTop=sy
  }
  function buy(tab,i){

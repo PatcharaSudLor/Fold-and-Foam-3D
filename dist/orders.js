@@ -59,3 +59,44 @@ const Orders=(()=>{
  }
  return {prepare,ticket,take,collect,fee,total,title,name,progress,queue,desk}
 })();
+const Thanks=(()=>{
+ const variants=[
+  [],
+  [['😅','รอบหน้าขอเนี๊ยบอีกนิดนะ','tilt'],['🤔','ขอเช็กรอยพับนิดนึง','look']],
+  [['😊','ขอบคุณนะเหมียว','nod'],['🙂','เรียบร้อยดีจัง','wave']],
+  [['😍','พับสวยมากเลย!','hop'],['🥰','ประทับใจที่สุด!','cheer'],['🤩','เนี้ยบทุกมุมเลย!','dance']]
+ ];
+ let live=null;
+ function play(){
+  const n=Math.max(1,grade(score())),list=variants[n];
+  const [face,line,pose]=list[Math.floor(Math.random()*list.length)];
+  live={pose,start:performance.now(),n};busy=true;arrival=0;
+  const bubble=$('reaction');bubble.innerHTML='<em>'+face+'</em> '+line;
+  bubble.hidden=false;$('game').classList.add('reacting');
+  Journal.income();save();wallet();
+  beep(n===3?[660,784,988,1318]:n===2?[587,740,880]:[523,494],.098);
+  if(n===3)party();
+  setTimeout(()=>{
+   live=null;busy=false;bubble.hidden=true;$('game').classList.remove('reacting');
+   scene();roomUI()
+  },1880)
+ }
+ function pose(now){
+  if(!live)return null;
+  const t=clamp((now-live.start)/1740),p=live.pose;
+  const pulse=Math.sin(Math.PI*t),beat=Math.sin(Math.PI*t*5)*pulse;
+  const arm=p==='wave'?1.55*pulse+.24*beat:p==='cheer'?1.94*pulse+.34*beat:p==='hop'||p==='dance'?1.15*pulse+.52*beat:0;
+  return {
+   arms:arm,one:p==='wave',lift:p==='hop'?.32*Math.abs(beat):p==='dance'?.11*Math.abs(beat):0,
+   lean:p==='tilt'?-.23*pulse:p==='dance'?beat*.19:p==='wave'?.1*pulse:0,
+   bow:p==='nod'?.32*Math.abs(beat):p==='look'?.36*pulse:0,turn:p==='look'?.18*beat:0,
+   gift:clamp(t*4)
+  }
+ }
+ function point(project){
+  const [x,y]=project([-1.867,2.94,2.749]);
+  $('reaction').style.left=clamp(x,108,innerWidth-108)+'px';
+  $('reaction').style.top=clamp(y,110,innerHeight*.8)+'px'
+ }
+ return {play,pose,point,get active(){return !!live}}
+})();

@@ -67,7 +67,7 @@ const Garden=(()=>{
  }
  function sell(){
   const sum=value();if(dialog!=='town'||d.zone!=='garden'||!sum)return;
-  const n=count(d.crate);state.cash+=sum;d.crate={};party();Desk.tend('ขายดอกไม้ '+n+' ช่อ · +'+sum+' เหรียญ')
+  const n=count(d.crate);Shift.book('flowers',sum);d.crate={};party();Desk.tend('ขายดอกไม้ '+n+' ช่อ · +'+sum+' เหรียญ')
  }
  return {count,play,stall,pack,sell}
 })();

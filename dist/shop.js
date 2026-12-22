@@ -64,10 +64,13 @@ function camera(){
   let a=.493+.026*Math.sin((performance.now()-shownAt)*.00034);
   return {a,e:.367,t:[0,2.46,0],x:small?.5:Math.min(.682,.5+aspect*.121),y:small?.528:.506,h:small?Math.max(17.7,11.07/aspect):Math.max(9.98,17.39/aspect)}
  }
- const extra=Math.max(0,1-(performance.now()-entry)/760);
- return {a:rotation+.115*extra**2,e:pitch+.065*extra,t:District.zone()==='wash'?[0,1.62,.48]:[0,1.92,0],x:.5,y:small?.491:.493,h:Math.max(District.zone()==='wash'?13.82:12.56,14.59/aspect)/(zoom*(1-.13*extra*extra))}
+ const extra=Shift.night()?0:Math.max(0,1-(performance.now()-entry)/760);
+ const out=District.zone()==='wash'&&!Shift.night()?clamp((paws.cat.z-3.39)/1.76):0;
+ const dusk=Shift.dusk;
+ const vista=dusk*(1-out)*(small?.36:1);
+ return {a:rotation+.115*extra**2,e:Math.max(.28,pitch+.065*extra-.24*vista),t:District.zone()==='wash'?[out*paws.cat.x*.79,1.62-out*.61,.48+out*3.66]:[0,1.92,0],x:.5,y:(small?.491:.493)+.104*vista,h:Math.max(District.zone()==='wash'?13.82:12.56,14.59/aspect)*(1+.07*vista)/(zoom*(1-.13*extra*extra))}
 }
-const taskPoints=[[-1.89,2.69,2.65],[-3.36,3.37,-2.21],[2.54,2.495,.538],[-1.86,2.69,2.65]];
+const taskPoints=[[-1.86,2.48,.89],[-3.36,3.37,-2.21],[2.54,2.495,.538],[-1.86,2.69,2.65]];
 function task(){
  if(District.zone()!=='wash')return District.task();
  const machine=[state.bay?-1.174:-3.35,3.32,-2.2];
@@ -110,6 +113,8 @@ function exitPractice(){
  if(practiceFrom==='menu')menu();else if(practiceFrom==='table'&&state.work.phase===2)drawBoard();else enterShop()
 }
 function shopAction(act,val,arrived=false){
+ if(act==='tomorrow'){Shift.tomorrow();return true}
+ if(act==='accounts'){Shift.report();return true}
  if(District.handle(act,val))return true;
  if(District.custom(act)){paws.go(act);return true}
  if(!arrived&&['open','accept','wash','collect','fold','deliver'].includes(act)){paws.go(act);return true}
@@ -133,7 +138,7 @@ function shopAction(act,val,arrived=false){
   case 'buy':{
    const price=upgrades()[+val][3];
    if(!price||price>state.cash)return true;
-   state.cash-=price;
+   Shift.book('upgrade',-price);
    if(val==='0'){state.room++;state.tier=Math.min(state.room,2)}
    if(val==='1'){state.machine++;Town.addBay()}
    if(val==='2')state.wrap=true;
@@ -148,28 +153,29 @@ function shopAction(act,val,arrived=false){
   case 'fold':state.work.collected=true;state.work.atTable=true;save();drawBoard();break;
   case 'deliver':{
     if(state.work.phase!==3||practice)return true;
-    Journal.income();beep([660,784,988,1318]);party();arrival=performance.now();
-    break
+    Thanks.play();return true
   }
   default:return false
  }
- if(['collect','deliver','open','buy'].includes(act)){save();scene();roomUI()}
+ if(['collect','open','buy'].includes(act)){save();scene();roomUI()}
  return true
 }
 function frameLoop(now){
  requestAnimationFrame(frameLoop);
+ Shift.tick(now);
  Laundry.tick(now);
- if(now-lastUi>90){washTick();lastUi=now}
+ if(now-lastUi>90&&!Thanks.active){washTick();Market.tick();lastUi=now}
  if(mode==='table'||document.hidden)return;
- const entering=arrival&&mode==='shop'?clamp(1-(now-arrival)/2100):0;
+ const entering=arrival&&mode==='shop'&&!Thanks.active?clamp(1-(now-arrival)/2100):0;
  const walking=paws.tick(now);if(mode==='table')return;
- const opening=District.door(now),changing=opening||walking||!!orbit||entering||now-entry<850;
- const wait=District.zone()==='wash'&&(Town.waiting(state.work)||Town.waiting(state.other));
+ const opening=District.door(now),changing=Thanks.active||opening||walking||!!orbit||entering||now-entry<850;
+ const street=mode==='shop'&&District.zone()==='wash';
  if(!camDirty&&dialog)return;
- if(!camDirty&&now-lastTick<(Studio.info.webgl?(changing?15:wait?44:82):(changing?52:mode==='shop'&&District.zone()==='wash'?132:1000)))return;
+ if(!camDirty&&now-lastTick<(Studio.info.webgl?(changing?15:street?32:82):(changing?52:mode==='shop'&&District.zone()==='wash'?132:1000)))return;
  const cam=camera();lastTick=now;camDirty=false;
- projector=Studio.render(cam,now/1000,entering,wait?1:0,opening);
+ projector=Studio.render(cam,now/1000,entering,street&&(Town.waiting(state.work)||Town.waiting(state.other))?1:0,opening);
  if(mode==='shop'){
+  if(Thanks.active){Thanks.point(projector);return}
   paws.marker(projector);const t=task(),[x,y]=projector(t[5]);let el=$('spot');
   el.style.left=clamp(x,76,innerWidth-76)+'px';el.style.top=clamp(y,innerHeight<550?110:137,innerHeight*.758)+'px'
  }

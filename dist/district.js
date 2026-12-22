@@ -9,13 +9,13 @@ Object.assign(ico,{
 const District=(()=>{
  const T=Town,d=T.d;
  const names={wash:['ร้านซัก','wash'],garden:['สวน','garden'],shop:['ร้านเสื้อ','rack'],iron:['รีดผ้า','iron'],pc:['คอมฯ','pc']};
- const portals={garden:[-4.32,1.78,-1.57],shop:[3.48,3.12,1.99],pc:[.34,-.87,2.55],iron:[.37,.61,1.57]};
+ const portals={garden:[-4.32,1.78,-1.57],shop:[6.65,5.18,1.57],pc:[.34,-.87,2.55],iron:[.37,.61,1.57]};
  const returns={garden:[.04,3.07,0],shop:[.04,3.07,0],iron:[.04,3.07,0]};
  const sceneTargets={flowerbox:[-1.04,3.21,-1.97],counter:[-.68,2.37,-1.62],pressdesk:[1.89,2.41,3.14],restore:[.07,1.29,3.14]};
  const custom=a=>a.startsWith('to:')||a.startsWith('bed')||!!sceneTargets[a];
  const zone=()=>d.zone;
- let doorStart=0,doorSign=1;
- function door(now){return doorStart?doorSign*Math.sin(clamp((now-doorStart)/480)*Math.PI/2):0}
+ let doorStart=0;
+ function door(now){return doorStart?Math.sin(clamp((now-doorStart)/480)*Math.PI/2):0}
  let gardenState='',saleWait=false,bed=0,oldPane='',lastRoom='';
  function stop(a){
   if(a.startsWith('to:'))return zone()==='wash'?portals[a.slice(3)]:returns[zone()];
@@ -35,7 +35,7 @@ const District=(()=>{
   if(!T.zones[z]||z==='shop'&&state.room<3)return;
   const from=zone();
   paws.cancel();d.zone=z;
-  let loc=z==='wash'&&portals[from]?portals[from]:[0,2.69,.47];
+  let loc=z==='wash'&&from==='shop'?[-.59,3.21,0]:z==='wash'&&portals[from]?portals[from]:[0,2.69,.47];
   Object.assign(paws.cat,{x:loc[0],z:loc[1],a:.51,speed:0});
   zoom=1;entry=performance.now();arrival=0;
   scene();roomUI();save();beep([392,523,659],.074);
@@ -45,6 +45,7 @@ const District=(()=>{
   if(dialog)closeDialog();
   if(z===zone())return;
   if(z==='shop'&&state.room<3){show('พื้นที่ข้างร้าน',`<div class="townHero">${icon('rack')}<b>ร้านเสื้อผ้า</b>ปรับปรุงร้านซักผ้าให้ถึงระดับ 4 เพื่อเปิดพื้นที่ด้านขวา<br>ตอนนี้อยู่ระดับ ${state.room+1}</div>`+btn('renovate','ปรับปรุงร้าน','paint','green'),'town');return}
+  if(z==='shop'&&zone()!=='wash')visit('wash');
   if(z==='pc'){
    oldPane=zone()==='shop'?'cloth':zone()==='garden'?'seed':oldPane;
    if(zone()!=='wash')visit('wash')
@@ -55,8 +56,7 @@ const District=(()=>{
   if(a.startsWith('to:')){
    const z=a.slice(3);
    if(z==='pc'){Desk.open(oldPane||(!d.shop?'seed':'cloth'));return}
-   if((z==='garden'||z==='shop')&&zone()==='wash'){
-    doorSign=z==='shop'?-1:1;
+   if(z==='garden'&&zone()==='wash'){
     busy=true;doorStart=performance.now();beep([440,554],.055);
     setTimeout(()=>{doorStart=0;busy=false;visit(z)},540);return
    }
@@ -92,6 +92,7 @@ const District=(()=>{
   });
   $('travel').innerHTML=['wash','garden','shop','iron','pc'].filter(z=>z!==zone()).map(z=>btn('go-'+z,names[z][0],names[z][1],'go '+(z==='shop'&&state.room<3?'gated':'')+(z==='iron'&&Orders.queue().length||z==='garden'&&T.ripe()?' available':''))).join('');
   $('status').innerHTML='<button class="lv" data-do="level" aria-label="เลเวลผู้เล่น"><strong>Lv.'+T.level()+'</strong><i style="--xp:'+progress()+'%"></i></button><div>'+(zone()==='wash'?Journal.label():'<b>'+T.zones[zone()]+'</b><span>วันที่ '+Journal.day()+' · '+(zone()==='iron'?d.presses+' ชิ้น':d[zone()]?'ระดับ '+d[zone()]:'ยังไม่เปิด')+'</span>')+'</div>';
+  $('status').insertAdjacentHTML('beforeend',Shift.clock());
   $('village').dataset.zone=zone();
   if(zone()!=='wash'){
    $('actions').innerHTML=btn('go-wash','กลับร้าน','wash','shortcut')+(zone()==='iron'?btn('level','เลเวล','star','shortcut'):btn('expand','ปรับปรุง','paint','shortcut'));
@@ -126,7 +127,8 @@ const District=(()=>{
     T.select(1-state.bay);paws.go(windowTask());return true
    }
    if(near([-4.8,1.79,1.77],1.07)){go('garden');return true}
-   if(near([4.62,1.72,2.84],1.38)){go('shop');return true}
+   if(near([6.63,.84,4.51],.84)){go('shop');return true}
+   if(state.opened&&state.work.phase===0&&near([-1.84,1.23,.8],1.15)){paws.go('accept');return true}
    if(near([1.08,2.05,-2.88],1)){go('pc');return true}
    if(near([.98,1.74,.37],.55)){go('iron');return true}
    for(let i=0;i<T.count();i++)if(near([i?-1.174:-3.35,1.28,-1.19],.88)){
@@ -147,7 +149,7 @@ const District=(()=>{
   if(zone()!=='wash')return false;
   const {x,z}=paws.cat;
   if(x< -4.34&&Math.abs(z-1.77)<.53){go('garden');return true}
-  if(x>3.54&&Math.abs(z-2.9)<.48&&state.room===3){go('shop');return true}
+  if(x>6.31&&z>5&&state.room===3){go('shop');return true}
   return false
  }
  function handle(a,v){

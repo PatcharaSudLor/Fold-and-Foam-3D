@@ -1,6 +1,6 @@
 'use strict';
 // Shared scene palette and mesh primitives, in the laundry's floor coordinates.
-function makeRooms({portal,box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd}){
+function makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd}){
  const T=Town,d=T.d,rose='#cc6773',birch='#f0b774',oak='#9c5943',plum='#844b61',sage='#59947e',navy='#436381',brass='#c4773c';
  const pair=[-1,1],pi=Math.PI,cos=Math.cos,sin=Math.sin;
  function island(bg){
@@ -42,7 +42,6 @@ function makeRooms({portal,box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,to
   cyl(2.42,2.295,-2.98,.423,.531,honey,14,.214);cyl(2.42,2.04,-2.98,.426,.044,cream);
   ball(2.42,2,-2.98,.139,.102,.139,'#ffffdb');
   cyl(2.76,1.369,-2.56,.14,.35,pink);cyl(2.76,1.547,-2.56,.109,.01,dark);
-  portal();
   miniIron(1.328,1.58,.17,.76)
  }
  function miniIron(x,y,z,s){
