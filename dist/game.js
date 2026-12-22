@@ -15,7 +15,7 @@ const score=(marks=job().marks)=>Math.round(marks.reduce((a,b)=>a+b,0)/(marks.le
 const grade=s=>s>=92?3:s>=76?2:s>0?1:0;
 const stars=n=>'<span class="rating">'+range(3,i=>icon(i<n?'star':'empty'))+'</span>';
 const bonus=()=>(state.wrap?10:0)+(state.room>=3?15:0);
-const revenue=()=>item().pay+grade(score())*5+bonus()+(job().extra||0);
+const revenue=()=>Orders.total(job())+grade(score())*5;
 const badge=(n)=>String(n).padStart(3,'0');
 function btn(action,label,ico='',cls='',disabled=false){
  return `<button data-do="${action}" class="${cls}" ${disabled?'disabled':''}>${ico?icon(ico):''}<span>${label}</span></button>`
@@ -66,12 +66,12 @@ function hud(){
  if(mode!=='table'){wallet();return}
  const cur=job(),stage=cur.phase,folding=stage===2,s=current(),g=item(),shown=state.help;
  $('progress').innerHTML=practice?icon('book')+'<strong>โหมดฝึกพับ</strong>'+btn('return','ออกจากโหมดฝึก','','small') :
- ['รับผ้า','ซักผ้า','พับผ้า','ส่งคืน'].map((w,i)=>`<span class="stage ${stage===i?'active':stage>i?'past':''}">${icon(['basket','wash','shirt','pack'][i])}<b>${w}</b>${stage>i?icon('check'):''}</span>`).join('<i></i>');
+ Orders.progress(cur);
  wallet();
  $('ticket').innerHTML=`<div class="tape"></div><div class="order">${practice?'ฝึกพับอิสระ':'ออเดอร์ #'+badge(cur.serial||state.orders+1)}</div>
  <div class="client">${practice?icon('logo'):person(Town.guest(state.work))}<strong>${practice?'ห้องฝึก':'คุณ'+people[Town.guest(state.work)]}</strong></div>
  <div class="article">${g.name}</div><div class="ticketStars">${stars(grade(score()))}</div>
- <div class="price">${practice?'สถิติ '+(state.best[g.id]||0)+' / 100':icon('coin')+' '+(g.pay+bonus()+(cur.extra||0))}</div>`;
+ <div class="price">${practice?'สถิติ '+(state.best[g.id]||0)+' / 100':icon('coin')+' '+(Orders.total(cur))}</div>`;
  $('tools').innerHTML=folding&&s?`<button id="toggle" role="switch" aria-checked="${shown}" data-do="guide">${icon('bulb')}<span>ไกด์พับผ้า</span><i></i></button>
  <div class="edits">${round('undo','undo','ย้อนกลับหนึ่งขั้น',!at()&&!cur.done.length)}${round('reset','reset','พับใหม่ตั้งแต่ต้น')}</div>`:'';
  $('shortcuts').innerHTML=btn('backshop',practice?'ออกจากโหมดฝึก':'กลับร้าน','shop','shortcut')+btn('practice','ฝึกพับ','book','shortcut');

@@ -6,12 +6,12 @@ const Journal=(()=>{
  const seasons=['ฤดูใบไม้ผลิ','ฤดูร้อน','ฤดูใบไม้ร่วง','ฤดูหนาว'];
  const condition=[
   ['ส่งผ้าให้ลูกค้า 3 ชิ้น',3,()=>true],
-  ['กดเริ่มซักตรงจังหวะ 2 ครั้ง',2,()=>state.work.extra===10],
+  ['ซักตรงจังหวะหรือรีดเรียบ 100% รวม 2 งาน',2,()=>state.work.extra===10||state.work.pressBonus===8],
   ['พับได้อย่างน้อย 2 ดาว 3 ชิ้น',3,()=>grade(score())>=2],
   ['พับได้ 3 ดาว 2 ชิ้น',2,()=>grade(score())===3],
   ['พับอย่างน้อย 1 ชิ้นโดยปิดไกด์ทุกขั้น',1,()=>!state.help&&!state.work.guided],
   ['ได้ 90 คะแนนขึ้นไป 2 ชิ้น',2,()=>score()>=90],
-  ['ซักตรงจังหวะพร้อมพับได้ 3 ดาว 1 ชิ้น',1,()=>state.work.extra===10&&grade(score())===3]
+  ['ซักตรงจังหวะหรือรีดครบ พร้อมพับ 3 ดาว',1,()=>(state.work.extra===10||state.work.pressBonus===8)&&grade(score())===3]
  ];
  const quest=()=>condition[(day()-1)%7];
  const looks=[

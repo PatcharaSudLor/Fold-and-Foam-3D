@@ -28,7 +28,13 @@ function setMode(name){
  if(name==='table')wood();
  else entry=performance.now()
 }
-function scene(){if(mode==='shop')paws.check();
+let counterId='';
+function scene(){if(mode==='shop'){
+  Orders.prepare();paws.check();
+  const visitor=Town.counter();
+  const id=visitor?visitor.serial+'-'+visitor.phase:'';
+  if(id!==counterId){counterId=id;arrival=id&&District.zone()==='wash'?performance.now():0}
+ }
  $('village').dataset.season=Journal.season();Studio.build({level:state.room,power:state.machine,wrapped:state.wrap,opened:state.opened,phase:state.work.phase,choice:District.zone()==='shop'?(Town.d.sales+3)%people.length:Town.guest(Town.counter()||state.work),menu:mode==='menu'});
  camDirty=true
 }
@@ -59,7 +65,7 @@ function camera(){
   return {a,e:.367,t:[0,2.46,0],x:small?.5:Math.min(.682,.5+aspect*.121),y:small?.528:.506,h:small?Math.max(17.7,11.07/aspect):Math.max(9.98,17.39/aspect)}
  }
  const extra=Math.max(0,1-(performance.now()-entry)/760);
- return {a:rotation+.115*extra**2,e:pitch+.065*extra,t:[0,1.92,0],x:.5,y:small?.491:.493,h:Math.max(12.56,14.59/aspect)/(zoom*(1-.13*extra*extra))}
+ return {a:rotation+.115*extra**2,e:pitch+.065*extra,t:District.zone()==='wash'?[0,1.62,.48]:[0,1.92,0],x:.5,y:small?.491:.493,h:Math.max(District.zone()==='wash'?13.82:12.56,14.59/aspect)/(zoom*(1-.13*extra*extra))}
 }
 const taskPoints=[[-1.89,2.69,2.65],[-3.36,3.37,-2.21],[2.54,2.495,.538],[-1.86,2.69,2.65]];
 function task(){
@@ -67,9 +73,10 @@ function task(){
  const machine=[state.bay?-1.174:-3.35,3.32,-2.2];
  const j=state.work,g=garments[j.idx],personName='คุณ'+people[Town.guest(j)];
  if(!state.opened)return ['open','เปิดร้าน','shop','ร้านเก่าของคุณ','เปิดร้านเพื่อต้อนรับลูกค้าคนแรก',[-1.82,2.38,.79]];
- if(j.phase===0)return ['accept','รับผ้า','basket',personName+' · '+g.name,'ค่าซัก '+(g.pay+bonus())+' เหรียญ + ทิปตามจำนวนดาว',taskPoints[0]];
+ if(j.phase===0)return ['accept','รับผ้า','basket',personName+' · '+g.name,Orders.title(j)+' · '+Orders.fee(j)+' เหรียญ',taskPoints[0]];
+ if(j.phase===4)return ['to:iron','ไปห้องรีด','iron',personName+' · '+g.name,'ส่งเข้าคิวแล้ว · รีดก่อนพับ',[1.12,2.62,.38]];
  if(j.phase===1)return j.washEnd?['wait','กำลังซัก','wash','กำลังซักและอบผ้า',g.name,machine]:['wash',j.loaded?'ซักต่อ':'ใส่ผ้า','wash','นำผ้าเข้าเครื่อง '+(state.bay+1),g.name+' · '+Town.seconds()+' วินาที',machine];
- if(j.phase===2&&!j.collected&&!j.marks.length&&!j.done.length&&!j.atTable)return ['collect','รับผ้าแห้ง','basket','ซักและอบเสร็จแล้ว',g.name+(j.extra?' · โบนัส 10 เหรียญ':''),machine];
+ if(j.phase===2&&!j.collected&&!j.marks.length&&!j.done.length&&!j.atTable)return ['collect',j.service==='both'?'ส่งไปรีด':'รับผ้าแห้ง','basket','ซักและอบเสร็จแล้ว',g.name+(j.extra?' · โบนัส 10 เหรียญ':''),machine];
  if(j.phase===2)return ['fold','พับผ้า','shirt',j.marks.length?'พับผ้าต่อที่โต๊ะ':'ผ้าแห้งแล้ว มาพับกันเลย',g.name+' · '+(j.marks.length+1)+' / '+recipe(g.id).length+' ขั้น',taskPoints[2]];
  return ['deliver','ส่งคืน','pack','คืนผ้าให้'+personName,'รับ '+revenue()+' เหรียญ · '+grade(score())+' ดาว',taskPoints[3]]
 }
@@ -79,7 +86,7 @@ function roomUI(){
  $('status').innerHTML=icon('logo')+'<div>'+Journal.label()+'</div>';
  $('actions').innerHTML=btn('renovate','ปรับปรุงร้าน','paint','shortcut'+(canBuy()?' available':''))+btn('log-today','สมุดเหมียว','journal','shortcut')+btn('practice','ฝึกพับ','book','shortcut');
  $('spot').innerHTML=btn(t[0],t[1],t[2],'spotButton',waiting);
- const waitingAction=Town.hasSecond()?btn('bay-'+(1-state.bay),state.other.phase===0?'รับงานเพิ่ม':'ไปอีกเครื่อง','wash','green'):btn('go-iron','รับรีด','iron','green');
+ const waitingAction=Town.hasSecond()?btn('bay-'+(1-state.bay),state.other.phase===0?'รับงานเพิ่ม':'ไปอีกเครื่อง','wash','green'):btn('go-garden','ไปสวน','garden','green');
  const image=District.zone()!=='wash'?icon(t[2]):state.opened?'<img src="'+preview(garments[state.work.idx])+'" alt="">':icon('logo');
  $('infoBar').innerHTML=image+'<div><strong>'+t[3]+'</strong><small>'+t[4]+(waiting?' · <span data-end="'+state.work.washEnd+'">'+Town.time(state.work.washEnd)+'</span>':'')+'</small></div>'+(waiting?waitingAction:btn(t[0],t[1],t[2],'green'));
  District.cards();
@@ -117,7 +124,7 @@ function shopAction(act,val,arrived=false){
   case 'styles':Journal.studio();break;
   case 'paint':Journal.paint(+val);break;
   case 'wear':Journal.wear(+val);break;
-  case 'play': state.startedGame=true;save();enterShop();if(state.opened)arrival=performance.now();break;
+  case 'play': state.startedGame=true;save();enterShop();if(state.opened&&District.zone()==='wash')arrival=performance.now();break;
   case 'home': menu();break;
   case 'backshop': if(practice)exitPractice();else enterShop();break;
   case 'open': state.opened=true;arrival=performance.now();beep([523,659,784,1046],.115);break;
@@ -134,9 +141,10 @@ function shopAction(act,val,arrived=false){
    entry=performance.now();note(val==='0'?roomNames[state.room]:'อัปเกรดเรียบร้อยแล้ว',2100);
    break
   }
-  case 'accept':if(state.work.phase===0)state.work.phase=1;break;
+  case 'accept':arrival=0;camDirty=true;Orders.ticket();return true;
+  case 'take':Orders.take();return true;
   case 'wash':Laundry.open();break;
-  case 'collect':state.work.collected=true;beep([523,784]);break;
+  case 'collect':Orders.collect();beep([523,784]);break;
   case 'fold':state.work.collected=true;state.work.atTable=true;save();drawBoard();break;
   case 'deliver':{
     if(state.work.phase!==3||practice)return true;
@@ -145,7 +153,7 @@ function shopAction(act,val,arrived=false){
   }
   default:return false
  }
- if(['accept','collect','deliver','open','buy'].includes(act)){save();scene();roomUI()}
+ if(['collect','deliver','open','buy'].includes(act)){save();scene();roomUI()}
  return true
 }
 function frameLoop(now){
@@ -153,12 +161,12 @@ function frameLoop(now){
  Laundry.tick(now);
  if(now-lastUi>90){washTick();lastUi=now}
  if(mode==='table'||document.hidden)return;
- const entering=arrival&&mode==='shop'?clamp(1-(now-arrival)/1050):0;
+ const entering=arrival&&mode==='shop'?clamp(1-(now-arrival)/2100):0;
  const walking=paws.tick(now);if(mode==='table')return;
  const opening=District.door(now),changing=opening||walking||!!orbit||entering||now-entry<850;
  const wait=District.zone()==='wash'&&(Town.waiting(state.work)||Town.waiting(state.other));
  if(!camDirty&&dialog)return;
- if(!camDirty&&now-lastTick<(Studio.info.webgl?(changing?15:wait?44:82):(changing?52:1000)))return;
+ if(!camDirty&&now-lastTick<(Studio.info.webgl?(changing?15:wait?44:82):(changing?52:mode==='shop'&&District.zone()==='wash'?132:1000)))return;
  const cam=camera();lastTick=now;camDirty=false;
  projector=Studio.render(cam,now/1000,entering,wait?1:0,opening);
  if(mode==='shop'){

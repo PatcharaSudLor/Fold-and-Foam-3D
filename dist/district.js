@@ -9,13 +9,13 @@ Object.assign(ico,{
 const District=(()=>{
  const T=Town,d=T.d;
  const names={wash:['ร้านซัก','wash'],garden:['สวน','garden'],shop:['ร้านเสื้อ','rack'],iron:['รีดผ้า','iron'],pc:['คอมฯ','pc']};
- const portals={garden:[-4.32,1.78,-1.57],shop:[3.47,2.61,1.57],pc:[.34,-.87,2.55],iron:[.37,.61,1.57]};
+ const portals={garden:[-4.32,1.78,-1.57],shop:[3.48,3.12,1.99],pc:[.34,-.87,2.55],iron:[.37,.61,1.57]};
  const returns={garden:[.04,3.07,0],shop:[.04,3.07,0],iron:[.04,3.07,0]};
- const sceneTargets={counter:[-.68,2.37,-1.62],pressdesk:[1.89,2.41,3.14],restore:[.07,1.29,3.14]};
+ const sceneTargets={flowerbox:[-1.04,3.21,-1.97],counter:[-.68,2.37,-1.62],pressdesk:[1.89,2.41,3.14],restore:[.07,1.29,3.14]};
  const custom=a=>a.startsWith('to:')||a.startsWith('bed')||!!sceneTargets[a];
  const zone=()=>d.zone;
- let doorStart=0;
- function door(now){return doorStart?Math.sin(clamp((now-doorStart)/480)*Math.PI/2):0}
+ let doorStart=0,doorSign=1;
+ function door(now){return doorStart?doorSign*Math.sin(clamp((now-doorStart)/480)*Math.PI/2):0}
  let gardenState='',saleWait=false,bed=0,oldPane='',lastRoom='';
  function stop(a){
   if(a.startsWith('to:'))return zone()==='wash'?portals[a.slice(3)]:returns[zone()];
@@ -55,13 +55,15 @@ const District=(()=>{
   if(a.startsWith('to:')){
    const z=a.slice(3);
    if(z==='pc'){Desk.open(oldPane||(!d.shop?'seed':'cloth'));return}
-   if(z==='garden'&&zone()==='wash'){
+   if((z==='garden'||z==='shop')&&zone()==='wash'){
+    doorSign=z==='shop'?-1:1;
     busy=true;doorStart=performance.now();beep([440,554],.055);
     setTimeout(()=>{doorStart=0;busy=false;visit(z)},540);return
    }
    visit(z);return
   }
   if(a.startsWith('bed')){bed=+a.slice(3);Desk.plot(bed);return}
+  if(a==='flowerbox'){Garden.stall();return}
   if(a==='restore'){Desk.expansion();return}
   if(a==='counter'){Desk.sales();return}
   if(a==='pressdesk'){Press.list();return}
@@ -70,24 +72,25 @@ const District=(()=>{
   if(zone()==='garden'){
    if(!d.garden)return ['restore','ฟื้นฟูสวน','garden','สวนดอกไม้ร้าง','เก็บวัชพืชและซ่อมแปลงคู่แรก',[0,2.1,-1.29]];
    let plots=d.plots,idx=plots.findIndex(p=>T.plantStage(p)===3);
+   if(idx<0&&Garden.count())return ['flowerbox','ลังขาย','basket','จุดขายหน้าสวน','ในตะกร้า '+Garden.count(d.stems)+' · ในลัง '+Garden.count(d.crate)+' ช่อ',[-2.34,2.16,4.01]];
    if(idx<0)idx=plots.findIndex(p=>p&&!p.water);
    if(idx<0)idx=Array.from({length:d.garden*2},(_,i)=>i).find(i=>!plots[i])??0;
    const p=plots[idx],ready=T.plantStage(p)===3,[x,z]=T.plots[idx];
    const title=p?T.flora[p.kind][0]:Object.values(d.seeds).some(v=>v>0)?'เลือกเมล็ดพันธุ์':'ซื้อเมล็ดที่คอมฯ';
-   return ['bed'+idx,ready?'เก็บขาย':!p?'ปลูก':p.water?'ดูแปลง':'รดน้ำ','garden','แปลง '+(idx+1)+' · '+title,ready?'ดอกไม้บานแล้ว':p?'กำลังเติบโต · <span data-end="'+p.end+'">'+T.time(p.end)+'</span>':'แตะแปลงที่ต้องการปลูก',[x,2.1,z]]
+   return ['bed'+idx,ready?'เก็บดอกไม้':!p?'ปลูก':p.water?'ดูแปลง':'รดน้ำ','garden','แปลง '+(idx+1)+' · '+title,ready?(Garden.count()?'เก็บต่อ หรือแตะลังหน้าสวน':'ดอกไม้บานแล้ว'):p?'กำลังเติบโต · <span data-end="'+p.end+'">'+T.time(p.end)+'</span>':'แตะแปลงที่ต้องการปลูก',[x,2.1,z]]
   }
   if(zone()==='shop'){
    if(!d.shop)return ['restore','เปิดร้าน','rack','ห้องว่างข้างบ้าน','จัดร้านและเพิ่มราวแขวนเสื้อ',[.13,2.2,-.95]];
    return ['counter',!T.stock()?'สั่งเสื้อ':'ขายเสื้อ','rack','ร้านเสื้อผ้า · '+T.stock()+'/'+T.capacity()+' ชิ้น',!T.stock()?'สั่งสต็อกที่คอมฯ ในร้านซัก':T.left(d.nextSale||0)?'ลูกค้ามาใน <span data-end="'+d.nextSale+'">'+T.time(d.nextSale)+'</span>':'ลูกค้าต้องการ'+garments[T.catalog[d.request][0]].name,[-2.04,2.94,2.53]]
   }
-  if(zone()==='iron')return ['pressdesk',d.iron?'รีดต่อ':'รับรีด','iron','ห้องรีดผ้า',d.iron?garments[d.iron.idx].name:'เลือกชิ้นงานตามเลเวลของคุณ',[2.24,2.64,.65]]
+  if(zone()==='iron')return Orders.desk()
  }
  function cards(){
   $('machines').innerHTML=range(T.count(),i=>{
    const j=T.bay(i);
-   return '<button data-do="bay-'+i+'" class="bay '+(state.bay===i?'active ':'')+(j.phase===2?'ready':'')+'" aria-label="เครื่องซัก '+(i+1)+'"><span class="unit">'+icon('wash')+'<i>'+(i+1)+'</i></span><span><small>เครื่อง '+(i+1)+' · '+people[T.guest(j)]+'</small><b id="timer'+i+'">'+T.bayText(j)+'</b></span></button>'
+   return '<button data-do="bay-'+i+'" class="bay '+(state.bay===i?'active ':'')+(j.phase===2||j.phase===4?'ready':'')+'" aria-label="เครื่องซัก '+(i+1)+'"><span class="unit">'+icon(j.phase===4||j.service==='iron'?'iron':'wash')+'<i>'+(i+1)+'</i></span><span><small>'+(j.service==='iron'||j.phase===4?'คิว ':'เครื่อง ')+(i+1)+' · '+people[T.guest(j)]+'</small><b id="timer'+i+'">'+T.bayText(j)+'</b></span></button>'
   });
-  $('travel').innerHTML=['wash','garden','shop','iron','pc'].filter(z=>z!==zone()).map(z=>btn('go-'+z,names[z][0],names[z][1],'go '+(z==='shop'&&state.room<3?'gated':'')+(z==='garden'&&T.ripe()?' available':''))).join('');
+  $('travel').innerHTML=['wash','garden','shop','iron','pc'].filter(z=>z!==zone()).map(z=>btn('go-'+z,names[z][0],names[z][1],'go '+(z==='shop'&&state.room<3?'gated':'')+(z==='iron'&&Orders.queue().length||z==='garden'&&T.ripe()?' available':''))).join('');
   $('status').innerHTML='<button class="lv" data-do="level" aria-label="เลเวลผู้เล่น"><strong>Lv.'+T.level()+'</strong><i style="--xp:'+progress()+'%"></i></button><div>'+(zone()==='wash'?Journal.label():'<b>'+T.zones[zone()]+'</b><span>วันที่ '+Journal.day()+' · '+(zone()==='iron'?d.presses+' ชิ้น':d[zone()]?'ระดับ '+d[zone()]:'ยังไม่เปิด')+'</span>')+'</div>';
   $('village').dataset.zone=zone();
   if(zone()!=='wash'){
@@ -123,13 +126,14 @@ const District=(()=>{
     T.select(1-state.bay);paws.go(windowTask());return true
    }
    if(near([-4.8,1.79,1.77],1.07)){go('garden');return true}
-   if(near([5.07,1.46,2.72],.88)){go('shop');return true}
+   if(near([4.62,1.72,2.84],1.38)){go('shop');return true}
    if(near([1.08,2.05,-2.88],1)){go('pc');return true}
    if(near([.98,1.74,.37],.55)){go('iron');return true}
    for(let i=0;i<T.count();i++)if(near([i?-1.174:-3.35,1.28,-1.19],.88)){
     T.select(i);const a=windowTask();if(a==='wash'||a==='collect')paws.go(a);return true
    }
   }else if(zone()==='garden'&&d.garden){
+   if(near([-2.34,.91,4.01],1.03)){paws.go('flowerbox');return true}
    let best=1.53,index=-1;
    for(let i=0;i<d.garden*2;i++){
     const [u,v]=T.plots[i],[a,b]=project([u,.54,v]),dist=Math.hypot(x-a,y-b)/r;
@@ -143,7 +147,7 @@ const District=(()=>{
   if(zone()!=='wash')return false;
   const {x,z}=paws.cat;
   if(x< -4.34&&Math.abs(z-1.77)<.53){go('garden');return true}
-  if(x>3.56&&Math.abs(z-2.68)<.38&&state.room===3){go('shop');return true}
+  if(x>3.54&&Math.abs(z-2.9)<.48&&state.room===3){go('shop');return true}
   return false
  }
  function handle(a,v){
@@ -157,9 +161,10 @@ const District=(()=>{
    case 'seed':case 'cloth':Desk.buy(a,+v);break;
    case 'plots':Desk.all();break;
    case 'goto':closeDialog();paws.go('bed'+v);break;
-   case 'plant':Desk.tend(T.plant(bed,+v));break;
-   case 'water':Desk.tend(T.water(bed));break;
-   case 'cut':Desk.tend(T.harvest(bed));break;
+   case 'plant':case 'water':case 'cut':Garden.play(a,bed,+v);break;
+   case 'stall':closeDialog();paws.go('flowerbox');break;
+   case 'box':Garden.pack(+v);break;
+   case 'sellflowers':Garden.sell();break;
    case 'offer':Desk.offer(+v);break;
    case 'sale':Desk.tend(T.sell(+v));break;
    case 'press':Press.start(+v);break;

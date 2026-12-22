@@ -1,6 +1,6 @@
 'use strict';
 // Shared scene palette and mesh primitives, in the laundry's floor coordinates.
-function makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd}){
+function makeRooms({portal,box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd}){
  const T=Town,d=T.d,rose='#cc6773',birch='#f0b774',oak='#9c5943',plum='#844b61',sage='#59947e',navy='#436381',brass='#c4773c';
  const pair=[-1,1],pi=Math.PI,cos=Math.cos,sin=Math.sin;
  function island(bg){
@@ -42,18 +42,7 @@ function makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,so
   cyl(2.42,2.295,-2.98,.423,.531,honey,14,.214);cyl(2.42,2.04,-2.98,.426,.044,cream);
   ball(2.42,2,-2.98,.139,.102,.139,'#ffffdb');
   cyl(2.76,1.369,-2.56,.14,.35,pink);cyl(2.76,1.547,-2.56,.109,.01,dark);
-  const open=state.room===3;
-  // Side passage with a scalloped canopy.
-  around(5.29,.004,2.609,-pi/2,()=>{
-   box(0,.034,0,2.07,.072,.912,oak);
-   for(let j of pair)box(j*.888,1.308,0,.132,2.65,.151,oak,.031);
-   for(let i=-3;i<=3;i++){
-    let c=i%2?cream:open?rose:'#b79c84';
-    group(i*.275,2.68,0,.234,0,0,()=>box(0,0,0,.28,.126,.908,c,.011));disc(i*.275,2.541,.436,.138,.086,c)
-   }
-   if(!open)for(let j of pair)group(0,.814,0,0,0,j*.422,()=>box(0,0,0,1.91,.206,.13,wood,.028));
-   else box(0,.082,0,1.47,.052,.816,pink,.019)
-  });
+  portal();
   miniIron(1.328,1.58,.17,.76)
  }
  function miniIron(x,y,z,s){
@@ -160,7 +149,8 @@ function makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,so
   box(2.27,1.299,.33,3.127,.214,1.523,'#719ab8',.091);
   cyl(.753,1.305,.33,.744,.204,'#719ab8',24);
   for(let i=0;i<12;i++)box(.594+i*.26,1.402,.33,.087,.014,1.444,'#a8d7e5');
-  const c=d.iron?garments[d.iron.idx].color:cream;
+  const next=d.iron||Orders.queue()[0];
+  const c=next?garments[next.idx].color:cream;
   box(1.728,1.447,.357,.98,.067,1.622,c,.027);box(1.728,1.138,1.17,.98,.68,.061,c,.03);
   miniIron(3.203,1.417,.253,1.71);
   pipe([[3.703,1.69,.297],[4.014,1.93,.12],[4.149,1.301,-.22],[4.173,.592,-.319],[4.516,.046,-.895]],.021,dark);
@@ -177,8 +167,26 @@ function makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,so
    ball(0,0,.08,r*.8,r*.8,.074,k===2?oak:gold,8)
   })
  }
+ function flowerStand(){
+  around(-2.34,0,4.01,.29,()=>{
+   box(0,-.118,0,2.46,.232,1.34,oak,.065);
+   for(let i=-3;i<=3;i++)box(i*.341,.005,0,.334,.081,1.292,tan,.017);
+   for(let j of pair)for(let k of pair)box(.84*j,.375,.358*k,.126,.713,.121,wood);
+   box(0,.69,0,2.161,.144,1.048,birch,.046);
+   box(0,.421,.439,1.98,.458,.101,sage,.034);
+   for(let i=-1;i<=1;i++)disc(i*.326,.427,.518,.107,.052,i?cream:honey,12);
+   basket3(.305,.779,.021,1.171,false);
+   const bundles=T.flora.flatMap((_,i)=>Array(Math.min(6,d.crate[i]||0)).fill(i)).slice(0,6);
+   for(let i=0;i<bundles.length;i++)blossom(-.094+.391*(i%3),1.17,(i<3?.147:-.133),bundles[i],i<3?.43:.716);
+   cyl(-.712,.953,-.072,.174,.394,sage,9,.137);
+   blossom(-.712,1.069,-.072,1,.589);
+   box(-.684,.81,.285,.42,.069,.231,oak,.023);
+   group(-.68,.947,.293,-.239,0,0,()=>{box(0,0,0,.417,.292,.063,cream,.021);disc(0,0,.043,.099,.038,honey,12)})
+  })
+ }
  function yard(){
   const n=d.garden;
+  if(n)flowerStand();
   fence(-5.101,.01,-3.71,9,0);
   for(let j of pair)fence(5.063*j,0,-3.7,6,-pi/2);
   for(let i=0;i<10;i++){

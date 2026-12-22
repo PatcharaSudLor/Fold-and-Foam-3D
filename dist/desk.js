@@ -25,13 +25,13 @@ const Desk=(()=>{
   const seed=tab==='seed',inv=seed?d.seeds:d.stock,list=seed?T.flora:T.catalog;
   const pane=$('modal'),sy=dialog==='computer'?pane.scrollTop:0;
   const cards=list.map(([id,lv,cost,sell,secs,col],i)=>{
-   const locked=T.level()<lv,full=seed?inv[i]>=12:T.stock()>=T.capacity();
+   const locked=seed&&!d.garden||T.level()<lv,full=seed?inv[i]>=12:T.stock()>=T.capacity();
    const picture=seed?flower(col,i):'<img src="'+preview(garments[id])+'">';
    return `<div class="product ${locked?'locked':''}">${picture}<div><b>${seed?id:garments[id].name}</b>
    <small>ขาย ${sell} · กำไร ${sell-cost}${seed?' · '+secs+' วิ':''}</small>
-   <small>มี ${inv[i]||0} ${seed?'เมล็ด':'ชิ้น'}</small></div>${btn(tab+'-'+i,locked?'Lv.'+lv:!seed&&!d.shop?'รอเปิด':full?'เต็ม':cost,locked||full?'':'coin','small green',locked||full||state.cash<cost)}</div>`
+   <small>มี ${inv[i]||0} ${seed?'เมล็ด':'ชิ้น'}</small></div>${btn(tab+'-'+i,seed&&!d.garden?'รอฟื้นฟู':locked?'Lv.'+lv:!seed&&!d.shop?'รอเปิด':full?'เต็ม':cost,locked||full?'':'coin','small green',locked||full||state.cash<cost)}</div>`
   }).join('');
-  show('เหมียวมาร์เก็ต',tally()+'<div class="programs shopTabs">'+btn('page-seed','เมล็ดดอกไม้','garden',seed?'green':'')+btn('page-cloth','เสื้อผ้าขายส่ง','shirt',seed?'':'green')+'</div><p>'+(seed?'สั่งครั้งละ 1 เมล็ด · เก็บได้ชนิดละ 12 เมล็ด':d.shop?'คลังเสื้อผ้า '+T.stock()+' / '+T.capacity()+' ชิ้น · แตะราคาเพื่อซื้อ':'เปิดร้านเสื้อผ้าข้างบ้านก่อนสั่งสต็อก')+'</p><div class="products">'+cards+'</div><footer>'+btn(seed?'go-garden':'go-shop',seed?'ไปสวน':'ไปร้านเสื้อ',seed?'garden':'rack')+btn('close','เสร็จแล้ว','check','green')+'</footer>','computer');
+  show('เหมียวมาร์เก็ต',tally()+'<div class="programs shopTabs">'+btn('page-seed','เมล็ดดอกไม้','garden',seed?'green':'')+btn('page-cloth','เสื้อผ้าขายส่ง','shirt',seed?'':'green')+'</div><p>'+(seed&&!d.garden?'ฟื้นฟูสวนก่อน จึงจะสั่งเมล็ดได้':seed?'สั่งครั้งละ 1 เมล็ด · เก็บได้ชนิดละ 12 เมล็ด':d.shop?'คลังเสื้อผ้า '+T.stock()+' / '+T.capacity()+' ชิ้น · แตะราคาเพื่อซื้อ':'เปิดร้านเสื้อผ้าข้างบ้านก่อนสั่งสต็อก')+'</p><div class="products">'+cards+'</div><footer>'+btn(seed?'go-garden':'go-shop',seed?'ไปสวน':'ไปร้านเสื้อ',seed?'garden':'rack')+btn('close','เสร็จแล้ว','check','green')+'</footer>','computer');
   pane.scrollTop=sy
  }
  function buy(tab,i){
@@ -42,8 +42,8 @@ const Desk=(()=>{
  function all(){
   show('แปลงของเหมียว','<p>เลือกแปลงเพื่อเดินไปดูแล</p><div class="beds">'+range(d.garden*2,i=>{
    const p=d.plots[i],ready=T.plantStage(p)===3;
-   return '<button data-do="goto-'+i+'">'+(p?flower(T.flora[p.kind][5],p.kind):icon('garden'))+'<b>แปลง '+(i+1)+'</b><small>'+(!p?'ว่าง':ready?'เก็บขาย':'<span data-end="'+p.end+'">'+T.time(p.end)+'</span>')+'</small></button>'
-  })+'</div>'+btn('go-pc','ซื้อเมล็ด','pc','green'),'allplots')
+   return '<button data-do="goto-'+i+'">'+(p?flower(T.flora[p.kind][5],p.kind):icon('garden'))+'<b>แปลง '+(i+1)+'</b><small>'+(!p?'ว่าง':ready?'เก็บดอกไม้':'<span data-end="'+p.end+'">'+T.time(p.end)+'</span>')+'</small></button>'
+  })+'</div>'+'<footer>'+btn('go-pc','ซื้อเมล็ด','pc')+btn('stall','ลังขาย','basket','green')+'</footer>','allplots')
  }
  function plot(i){
   const p=d.plots[i],f=p&&T.flora[p.kind],ready=T.plantStage(p)===3;
@@ -52,7 +52,7 @@ const Desk=(()=>{
    const choices=T.flora.map(([name,lv,cost,price,secs,c],k)=>d.seeds[k]>0?`<button class="seedOption" data-do="plant-${k}">${flower(c,k)}<span>${name} × ${d.seeds[k]}</span><small>${secs} วิ · ขาย ${price}</small></button>`:'').join('');
    body='<p>เลือกเมล็ดที่ต้องการปลูก</p><div class="beds">'+(choices||'ยังไม่มีเมล็ดในคลัง')+'</div>'+btn('go-pc','ไปสั่งเมล็ด','pc','green')
   }else{
-   body='<div class="townHero">'+flower(f[5],p.kind)+'<b>'+f[0]+'</b>'+(ready?'บานเต็มที่แล้ว':'เติบโตในอีก <span data-end="'+p.end+'">'+T.time(p.end)+'</span>')+'</div><p>ขายได้ '+f[3]+' เหรียญ</p>'+(ready?btn('cut','เก็บและขาย','coin','green'):btn('water',p.water?'รดน้ำแล้ว':'รดน้ำ · ลดเวลา 35%','garden','green',p.water))
+   body='<div class="townHero">'+flower(f[5],p.kind)+'<b>'+f[0]+'</b>'+(ready?'บานเต็มที่แล้ว':'เติบโตในอีก <span data-end="'+p.end+'">'+T.time(p.end)+'</span>')+'</div><p>ขายได้ '+f[3]+' เหรียญ</p>'+(ready?btn('cut','เก็บดอกไม้','garden','green'):btn('water',p.water?'รดน้ำแล้ว':'รดน้ำ · ลดเวลา 35%','garden','green',p.water))
   }
   show('แปลงที่ '+(i+1),body,'bed')
  }
@@ -75,5 +75,5 @@ const Desk=(()=>{
   const [idx,,cost,price]=T.catalog[i],g=garments[idx];
   show('ห่อสินค้า','<div class="townHero"><img src="'+preview(g)+'"><b>'+g.name+'</b>ต้นทุน '+cost+' · กำไร '+(price-cost)+'</div><footer>'+btn('sale-'+i,'ห่อและขาย '+price,'coin','green')+'</footer>','checkout')
  }
- return {level,expansion,build,open,buy,all,plot,tend,sales,offer}
+ return {flower,level,expansion,build,open,buy,all,plot,tend,sales,offer}
 })();

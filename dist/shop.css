@@ -346,3 +346,49 @@
  #game[data-mode=shop] #wallet .round{width:28px;height:28px}
  #game[data-mode=shop] #wallet .cash{padding-inline:.38em}
 }
+
+/* Garden workbench */
+#field{display:flex;position:relative;isolation:isolate;aspect-ratio:1.9;align-items:end;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 12% 45%,#92b96d 0 14%,transparent 15%),radial-gradient(ellipse at 79% 47%,#93c672 0 27%,transparent 28%),linear-gradient(#b5e8ed,#f9f3c6 43%,#9dc46e 43%,#89ac51);border:.16em solid #815237;border-radius:1.35em;margin:.92em auto;padding:0 2% 4%;box-shadow:inset 0 0 0 .23em #ffffea85}
+#field:before{content:'';position:absolute;inset:52% 2% 6%;background:radial-gradient(ellipse,#b77746 24%,transparent 28%) 0 0/.9em 1em,#a5623b;border:.36em solid #f1b15e;box-shadow:0 .44em #94532c,0 .6em #663a27,inset 0 .32em #84472c;border-radius:1.15em}
+#field .hill{position:relative;background:none;border:0;box-shadow:none;width:33.33%;height:80%;padding:0;touch-action:none}
+#field .hill *{pointer-events:none}
+.hill i{position:absolute;inset:54% 14% 14%;background:#74432f;border-radius:50%;box-shadow:inset 0 .35em #553124,0 .19em #dc9957;transition:background .4s}
+#field.plant .hill:not(.hit) i{outline:2px dashed #ffe6a4;outline-offset:.18em}
+.hill.hit i{background:#73412c;box-shadow:0 .2em #905434}
+.hill .crop,.hill .stem{position:absolute;inset:21% 16% 25%;display:grid;place-items:center;transform-origin:bottom}
+#field .crop svg{width:100%;height:100%;position:absolute}
+#field.cut .stem{inset:67% 10% -3%}
+#field.cut .crop{inset:4% 8% 24%}
+#field.cut .crop>svg{top:-12%;height:81%}
+.gardenTool{position:absolute;left:18%;width:18%;top:0;z-index:2;pointer-events:none;transform:translateX(-8%);transition:left .2s}
+.gardenTool svg{width:100%;filter:drop-shadow(0 .18em .06em #72463045)}
+.dip svg{animation:tipTool .6s ease-in-out}
+@keyframes tipTool{50%{transform:translate(-19%,19%) rotate(-43deg)}}
+.seedDrop,.rain{position:absolute;opacity:0;width:.64em;height:.89em;border-radius:65% 32% 65% 36%;background:#ffe8a1;border:.11em solid #825228;top:13%;left:47%}
+.plant .hit .seedDrop,.water .hit .rain{animation:dropSeed .42s ease-in both}
+.water .hit .rain{border-color:#3e889e;background:#9ceaf4;box-shadow:-1em -.66em #70dce6,1em -.35em #98ecff,-.4em -1.56em #7bdeff;animation-iteration-count:2;animation-duration:.3s}
+@keyframes dropSeed{0%{opacity:0}22%,85%{opacity:1}100%{opacity:0;top:63%;transform:rotate(60deg)}}
+.plant .hit .crop{animation:sprout .38s .31s both}
+@keyframes sprout{0%{transform:scale(0)}70%{transform:scale(1.17)}}
+.water .hit .crop{transform:scale(1.18);transition:.5s;filter:saturate(1.4)}
+.water .hit i{background:#513025}
+.cut .hit .crop{animation:pluck .58s ease-out forwards}
+@keyframes pluck{35%{transform:translateY(-21%) rotate(14deg)}100%{transform:translateY(92%) scale(.26);opacity:0}}
+.hill.hit:after{content:'✓';position:absolute;bottom:9%;padding:.14em .38em;color:white;background:#318977;border:.13em solid #fff4ce;border-radius:100%;animation:sprout .32s .38s both}
+.cropTip{color:#84533c}
+.flowerCrate{display:flex;justify-content:center;align-items:end;min-height:6.4em;gap:.35em;background:linear-gradient(transparent 41%,#e9a364 41% 67%,#975330 67% 71%,#d78f54 71%);border-radius:.7em;padding:.35em;color:white;text-shadow:0 .1em #7b4028}
+.flowerCrate span{width:15%;display:grid;place-items:center;animation:sprout .4s}
+.flowerCrate svg{width:100%;max-height:4em}
+#modal.town footer{flex-wrap:wrap}
+@media(max-width:480px){#modal.farm{font-size:14px}#modal.farm h2{font-size:1.25em}}
+
+#field.cut .stem:before{content:'';position:absolute;top:-90%;width:5%;height:146%;background:#528342}
+#field.cut .stem{inset:63% 8% -2%}
+#field.cut .gardenTool{top:-2%;width:14%;transform:translateX(37%) rotate(15deg)}
+.buyer button svg{height:1.52em;width:1.52em}
+#modal .buyer button{margin-left:auto}
+@media(max-width:430px){
+ #modal .buyer button{font-size:.9em}
+ #modal .buyer{gap:.36em;padding:.63em}
+ #modal .buyer>svg{width:3.5em;height:3.5em}
+}

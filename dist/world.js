@@ -234,7 +234,7 @@ const Studio=(()=>{
  function render(cam,tm,arrive,wash,unpack){
   let ratio=Math.min(devicePixelRatio||1,1.65,(gl?1900:1100)/innerWidth,(gl?1450:1040)/innerHeight),width=Math.round(innerWidth*ratio),height=Math.round(innerHeight*ratio);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;dirty=true}
-  pose();let b=basis(cam.a,cam.e);
+  pose();streetPose(tm,arrive);swingDoor(Math.max(0,-unpack));unpack=Math.max(0,unpack);let b=basis(cam.a,cam.e);
   const project=p=>[(cam.x+dot(add(p,mul(cam.t,-1)),b[0])/cam.h*height/width)*innerWidth,(cam.y-dot(add(p,mul(cam.t,-1)),b[1])/cam.h)*innerHeight];
   if(!gl){cpuDraw(cam,b,tm,unpack);return project}
   if(gl.isContextLost())return project;
@@ -346,7 +346,7 @@ const Studio=(()=>{
   }
   for(let i=0;i<155;i++){
    let x=rnd()*23-13,z=rnd()*14-4;
-   if((abs(x)<5.5&&z<4.1)||isMenu&&abs(x+1.6+.22*(z-2))<1.55)continue;
+   if((abs(x)<5.5&&z<4.1)||(!isMenu&&District.zone()==='wash'&&z>=4.35&&z<=7.48)||isMenu&&abs(x+1.6+.22*(z-2))<1.55)continue;
    let s=.46+rnd()*.61;
    if(i%4===0)flower(x,0,z,s,choose([cream,gold,pink]));
    else for(let j=-1;j<=1;j++){
@@ -641,7 +641,7 @@ const Studio=(()=>{
     disc(0,.967,.954,.835,.147,metal,36);disc(0,.967,1.044,.732,.124,old?'#d2b997':'#fff4d7',36);
     disc(0,.967,1.117,.632,.074,'#274f54',36);
     disc(0,.967,1.156,.552,.059,'#42808a',36);
-    if(order&&(order.phase===1&&order.loaded||running||order.phase===2&&!order.collected&&!order.atTable)){
+    if(order&&order.service!=='iron'&&(order.phase===1&&order.loaded||running||order.phase===2&&!order.collected&&!order.atTable)){
      disc(0,.967,1.196,.51,.027,'#60c8cf');
      moving(running?(small?9:8):0,()=>{
       ball(-.233,.911,1.237,.244,.259,.064,garments[order.idx].color,11);ball(.153,1.109,1.231,.268,.231,.062,honey,10);
@@ -663,14 +663,15 @@ const Studio=(()=>{
    if(!old)towels(-.482,2.411,0,pink,2)
   })
  }
- function customer(x,z,basket=phase===0){
-  const hair=['#6c3926','#472c21','#ab5028','#4b3845'][choice%4],skin=['#ffd09b','#d89364','#f9bb88','#f6c69c'][choice%4],c=[pink,'#63a1b6','#82b285',gold][choice%4];
+ function customer(x,z,basket=phase===0,choiceId=choice,walking=false){
+  const hair=['#6c3926','#472c21','#ab5028','#4b3845'][choiceId%4],skin=['#ffd09b','#d89364','#f9bb88','#f6c69c'][choiceId%4],c=[pink,'#63a1b6','#82b285',gold][choiceId%4];
   shadow(x,.016,z,.88,.684,.41);
-  moving(2,()=>around(x,0,z,.226,()=>{
+  moving(walking?0:2,()=>around(x,0,z,walking?0:.226,()=>{
    for(let j of [-1,1]){
+    moving(j===1?14:15,()=>{
     cyl(j*.178,.29,0,.124,.44,skin,10);
     ball(j*.178,.127,.064,.162,.131,.21,bark);
-    cyl(j*.178,.234,0,.129,.096,snow)
+    cyl(j*.178,.234,0,.129,.096,snow)})
    }
    cyl(0,.715,0,.418,.659,c,14,.296);
    cyl(0,.565,0,.401,.068,cream,16,.387);
@@ -683,11 +684,13 @@ const Studio=(()=>{
     ball(j*.19+.008,1.51,.558,.012,.015,.014,cream,6);
     ball(j*.296,1.397,.44,.07,.042,.028,'#ef826a');
     ball(j*.431,1.718,.172,.119,.288,.187,hair);
-    rod([j*.317,1.006,0],[j*.437,.841,.388],.119,c,12);
-    ball(j*.442,.86,.41,.11,.121,.12,skin)
+    moving(basket?0:j===1?16:17,()=>{
+    const reach=basket?.388:.063,height=basket?.841:.656;
+    rod([j*.317,1.006,0],[j*.437,height,reach],.119,c,12);
+    ball(j*.442,height-.022,reach+.022,.11,.121,.12,skin)})
    }
    for(let i=0;i<4;i++)group(-.275+i*.183,1.884+.068*cos(i*1.66),.317,.06,0,.315,()=>ball(0,0,0,.192,.193,.167,hair));
-   if(choice%2===0){ball(-.291,2.014,-.149,.26,.269,.257,hair);ball(-.32,1.943,.163,.104,.08,.108,gold)}
+   if(choiceId%2===0){ball(-.291,2.014,-.149,.26,.269,.257,hair);ball(-.32,1.943,.163,.104,.08,.108,gold)}
    pipe([[-.06,1.388,.547],[0,1.357,.551],[.06,1.388,.547]],.012,dark);
    if(basket)basket3(0,.631,.501,.798,true)
   }))
@@ -813,7 +816,7 @@ const Studio=(()=>{
     if(old){box(-1.113,.335,-2.961,1.174,.67,.923,'#a46d43',.044);plankPatch(-1.161,.413,-2.455,1.019,.119,-.29)}
    }
    counter();workbench();
-   if(Town.counter())customer(-1.867,2.749,Town.counter().phase===0)
+
   })
  }
 
@@ -892,15 +895,81 @@ const Studio=(()=>{
    gl.bufferSubData(gl.ARRAY_BUFFER,actor.sx*4,data.subarray(actor.sx,actor.sx+72))
   }
  }
+ // Dynamic meshes share the same transforms in WebGL and the software renderer.
+ const leaves=[],walkers=[];
+ function hinge(x,z,side,draw){
+  const start=cursor,pivot=pos([x,0,z]);
+  around(0,0,z,0,draw);
+  leaves.push({start,pivot,side,base:data.slice(start,cursor)})
+ }
+ function flush(start,n){
+  if(!gl)return;
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferSubData(gl.ARRAY_BUFFER,start*4,data.subarray(start,start+n))
+ }
+ function swingDoor(open){
+  if(!open)return;
+  for(const {start,pivot:[px,,pz],side,base} of leaves){
+   const a=side*open*1.38,c=cos(a),s=sin(a);
+   for(let j=0;j<base.length;j+=12){
+    const i=start+j,x=base[j]-px,z=base[j+2]-pz;
+    data[i]=px+c*x+s*z;data[i+2]=pz-s*x+c*z;
+    data[i+3]=base[j+3]*c+base[j+5]*s;data[i+5]=base[j+5]*c-base[j+3]*s
+   }
+   flush(start,base.length)
+  }
+ }
+ function addWalker(lane){
+  const start=cursor,ns=shades.length;
+  customer(0,0,!lane&&Town.counter().phase===0,lane===1?2:lane===2?1:choice,true);
+  shades.length=ns;
+  walkers.push({lane,start,base:data.slice(start,cursor)})
+ }
+ function streetPose(t,enter){
+  for(const w of walkers){
+   const {lane,start,base}=w;
+   let x,z,y,a,step,scale=1;
+   if(lane){
+    const dir=lane===1?1:-1;
+    const dx=((t*(lane===1?1.27:1.47)+(lane===1?12:7))%32)-16;
+    x=dir*dx;z=lane===1?5.61:6.58;y=.046;a=dir*1.57;scale=lane===1?.84:.9;
+    step=sin(dx*6.1)
+   }else{
+    if(!enter&&w.arrived)continue;
+    w.arrived=!enter;
+    const f=Math.max(0,(enter-.15)/.85);
+    x=-1.867+f*.56;z=2.749+f*3.12;y=.127*Math.max(0,Math.min(1,(4.28-z)/.41))+.054*Math.min(1,Math.max(0,(z-3.87)/.41));
+    a=.226+Math.min(1,enter/.19)*3.05;step=sin(f*18.85)
+   }
+   const c=cos(a),s=sin(a),bob=.048*abs(step);
+   for(let j=0;j<base.length;j+=12){
+    const m=base[j+11],i=start+j,leg=m===14?1:m===15?-1:0,arm=m===16?1:m===17?-1:0;
+    const dx=base[j],dz=base[j+2]+step*(leg*.23*Math.max(0,1-base[j+1]*1.48)-arm*.48*Math.max(0,1.01-base[j+1]));
+    data[i]=x+scale*(c*dx+s*dz);data[i+2]=z+scale*(c*dz-s*dx);
+    data[i+1]=y+scale*(base[j+1]+(leg?Math.max(0,step*leg)*.117:bob));
+    data[i+3]=base[j+3]*c+base[j+5]*s;data[i+5]=base[j+5]*c-base[j+3]*s
+   }
+   for(let j=0;j<6;j++){
+    let i=w.sx+j*12,[u,v]=sides[[0,1,2,0,2,3][j]];
+    data[i]=x+u*.71;data[i+1]=y+.037;data[i+2]=z+v*.65
+   }
+   flush(start,base.length);flush(w.sx,72)
+  }
+ }
 let Rooms;
 function build(opts){
-  Rooms??=makeRooms({box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd});
+  walkers.length=leaves.length=0;
+  const street=streetscape({box,ball,rod,cyl,disc,pipe,pot,shadow,group,around,hinge,cream,snow,wood,tan,deep,pink,gold});
+  Rooms??=makeRooms({portal:street.portal,box,ball,rod,around,group,cyl,disc,pipe,shadow,pot,towels,soap,windowFrame,basket3,customer,flower,bush,fence,plaque,lightBulb,wood,cream,pink,blue,tan,honey,gold,deep,dark,snow,shine,choose,rnd});
   palette=Journal.theme();level=opts.level;power=opts.power;wrapped=opts.wrapped;opened=opts.opened;
   phase=opts.phase;choice=opts.choice;isMenu=opts.menu;
   cursor=0;shades=[];seed=1768;tr=[...X,...Y,...Z,...O];
-  garden();seed=106;if(isMenu)outside();else if(District.zone()==='wash')inside();else Rooms.draw();
-  actor=null;staticCount=cursor/12;if(!isMenu)player();vertexCount=cursor/12;
+  garden();seed=106;if(isMenu)outside();else if(District.zone()==='wash'){street.lane();inside()}else Rooms.draw();
+  actor=null;staticCount=cursor/12;
+  if(!isMenu&&District.zone()==='wash'){addWalker(1);addWalker(2);if(Town.counter())addWalker(0)}
+  if(!isMenu)player();vertexCount=cursor/12;
   for(const f of shades)f();shades=[];tr=[...X,...Y,...Z,...O];
+  for(const w of walkers){w.sx=cursor;shadow(0,0,0,.7,.6,.38);shades.pop()();tr=[...X,...Y,...Z,...O]}
   if(actor){actor.sx=cursor;shadow(0,0,0,.74,.62,.57);shades.pop()();tr=[...X,...Y,...Z,...O]}
   upload()
  }

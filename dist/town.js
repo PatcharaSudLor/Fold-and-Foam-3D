@@ -4,6 +4,7 @@ const Town=(()=>{
  const s=state;
  s.town??={xp:s.orders*25,zone:'wash',shop:0,garden:0,stock:{},seeds:{},plots:[],sales:0,blooms:0,presses:0};
  const d=s.town;
+ d.stems??={};d.crate??={};
  const zones={wash:'ร้านซักผ้า',garden:'สวนดอกไม้',shop:'ร้านเสื้อผ้า',iron:'ห้องรีดผ้า'};
  const levels=[0,50,120,210,320,460,630,840,1100,1420,1800,2250];
  const level=()=>levels.filter(x=>d.xp>=x).length;
@@ -40,7 +41,7 @@ const Town=(()=>{
  addBay();
  const guest=j=>j.guest??((j.serial||1)-1)%people.length;
  const waiting=j=>j?.phase===1&&j.washEnd>0;
- const bayText=j=>!s.opened?'ปิดร้าน':waiting(j)?time(j.washEnd):['รับงาน',j.loaded?'ซักต่อ':'ใส่ผ้า',j.collected||j.atTable?'พับต่อ':'ผ้าแห้ง','ส่งคืน'][j.phase];
+ const bayText=j=>!s.opened?'ปิดร้าน':waiting(j)?time(j.washEnd):['รับงาน',j.loaded?'ซักต่อ':'ใส่ผ้า',j.collected||j.atTable?'พับต่อ':'ผ้าแห้ง','ส่งคืน',j.press?.clean.length?'รีดต่อ':'รอรีด'][j.phase];
  const hasSecond=()=>waiting(s.work)&&s.other&&!waiting(s.other);
  function counter(){
   const j=hasSecond()?s.other:s.work;
@@ -72,9 +73,9 @@ const Town=(()=>{
  }
  function harvest(i){
   const p=d.plots[i];if(!p||plantStage(p)!==3)return;
-  const [name,,,price]=flora[p.kind];
-  d.plots[i]=null;d.blooms++;s.cash+=price;
-  return 'ขาย'+name+' +'+price+gain(9+p.kind)
+  const [name]=flora[p.kind];
+  d.plots[i]=null;d.blooms++;d.stems[p.kind]=(d.stems[p.kind]||0)+1;
+  return 'เก็บ'+name+'แล้ว · นำไปใส่ลังหน้าสวน'+gain(9+p.kind)
  }
  function plant(i,k){
   if(i<0||i>=d.garden*2||d.plots[i]||!flora[k]||!(d.seeds[k]>0))return;
@@ -90,7 +91,7 @@ const Town=(()=>{
  function buy(seed,i){
   const info=(seed?flora:catalog)[i];if(!info)return;
   const inv=seed?d.seeds:d.stock;
-  if(level()<info[1]||s.cash<info[2]||(!seed&&(!d.shop||stock()>=capacity()))||(seed&&(inv[i]||0)>=12))return;
+  if(seed&&!d.garden||level()<info[1]||s.cash<info[2]||(!seed&&(!d.shop||stock()>=capacity()))||(seed&&(inv[i]||0)>=12))return;
   s.cash-=info[2];inv[i]=(inv[i]||0)+1;if(!seed)request();
   return (seed?info[0]:garments[info[0]].name)+' เข้าคลังแล้ว'
  }
